@@ -1,1417 +1,319 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Would You Rather — Predict Your Brother</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Space Grotesk & Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <!-- PeerJS for Zero-Server Two-Phone WebRTC Room Sync -->
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Space Grotesk', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #090D16;
-            background-image: 
-                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 35%),
-                radial-gradient(circle at 85% 85%, rgba(249, 115, 22, 0.08), transparent 35%);
-            color: #F8FAFC;
-            min-height: 100vh;
-        }
-        .font-display {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-        .glass-card {
-            background: rgba(17, 24, 39, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(51, 65, 85, 0.8);
-        }
-        .option-a-card {
-            background: linear-gradient(145deg, rgba(14, 165, 233, 0.14), rgba(2, 132, 199, 0.06));
-            border: 2px solid rgba(56, 189, 248, 0.35);
-            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .option-a-card:hover {
-            border-color: #38BDF8;
-            transform: translateY(-2px);
-        }
-        .option-a-selected {
-            background: linear-gradient(145deg, #0284C7, #0369A1) !important;
-            border-color: #7DD3FC !important;
-            box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
-            transform: scale(1.01);
-        }
-        .option-b-card {
-            background: linear-gradient(145deg, rgba(249, 115, 22, 0.14), rgba(234, 88, 12, 0.06));
-            border: 2px solid rgba(251, 146, 60, 0.35);
-            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .option-b-card:hover {
-            border-color: #FB923C;
-            transform: translateY(-2px);
-        }
-        .option-b-selected {
-            background: linear-gradient(145deg, #EA580C, #C2410C) !important;
-            border-color: #FDBA74 !important;
-            box-shadow: 0 0 24px rgba(249, 115, 22, 0.45);
-            transform: scale(1.01);
-        }
-        @keyframes slideUpFade {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-enter {
-            animation: slideUpFade 0.35s ease-out forwards;
-        }
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.45; }
-        }
-        .animate-pulse-slow {
-            animation: pulseGlow 2s infinite;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Neon Pong</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#05060f;color:#e8f0ff;font-family:system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden;touch-action:none}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  canvas{max-width:100vw;max-height:100vh;aspect-ratio:8/5;width:100%;background:#070818;box-shadow:0 0 60px #00e5ff33,0 0 120px #ff2bd633;border-radius:12px}
+  #ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#14153a,#05060f 70%);z-index:5}
+  #ui.hide{display:none}
+  .card{text-align:center;padding:28px;max-width:420px;width:92%}
+  h1{font-size:clamp(40px,10vw,68px);letter-spacing:6px;font-weight:900;
+     background:linear-gradient(90deg,#00e5ff,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent;
+     filter:drop-shadow(0 0 18px #00e5ff66);margin-bottom:6px}
+  p.sub{opacity:.65;margin-bottom:28px}
+  button{font:inherit;font-weight:700;letter-spacing:2px;color:#fff;border:2px solid #00e5ff;background:#00e5ff14;padding:14px 22px;border-radius:10px;
+         cursor:pointer;width:100%;margin:8px 0;box-shadow:0 0 18px #00e5ff55,inset 0 0 12px #00e5ff33;transition:.15s}
+  button:hover{background:#00e5ff33;transform:translateY(-1px)}
+  button.pink{border-color:#ff2bd6;background:#ff2bd614;box-shadow:0 0 18px #ff2bd655,inset 0 0 12px #ff2bd633}
+  button.pink:hover{background:#ff2bd633}
+  input{font:inherit;font-size:28px;font-weight:800;letter-spacing:10px;text-align:center;text-transform:uppercase;width:100%;padding:12px;margin:8px 0;
+        border-radius:10px;border:2px solid #ffffff33;background:#0b0c22;color:#fff;outline:none}
+  input:focus{border-color:#ff2bd6;box-shadow:0 0 18px #ff2bd655}
+  .code{font-size:56px;font-weight:900;letter-spacing:14px;margin:10px 0;color:#00e5ff;text-shadow:0 0 22px #00e5ff}
+  .msg{min-height:22px;margin-top:10px;opacity:.8;font-size:14px}
+  #hud{position:fixed;top:8px;left:0;right:0;text-align:center;font-size:12px;opacity:.45;pointer-events:none;z-index:2}
+</style>
 </head>
-<body class="flex flex-col justify-between selection:bg-sky-500 selection:text-white">
-
-    <!-- Toast Notification Container (Never uses alert()) -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
-
-    <!-- Top Header Bar -->
-    <header class="w-full border-b border-slate-800/90 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-orange-500 flex items-center justify-center font-display font-bold text-white text-lg shadow-lg">
-                    🧠
-                </div>
-                <div>
-                    <h1 class="font-display font-bold text-base sm:text-lg leading-none tracking-tight text-white">
-                        Predict Your Brother
-                    </h1>
-                    <p class="text-[11px] text-slate-400 font-medium mt-0.5">Would You Rather • 1v1 Telepathy Duel</p>
-                </div>
-            </div>
-
-            <!-- Live Connection / Room Pill -->
-            <div class="flex items-center gap-2">
-                <span id="connection-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                    <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span id="connection-text">Connecting...</span>
-                </span>
-                <button id="leave-room-btn" onclick="leaveGame()" class="hidden text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-400 border border-slate-700 transition cursor-pointer">
-                    Exit
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content Container -->
-    <main class="max-w-3xl w-full mx-auto px-4 py-6 sm:py-8 flex-1 flex flex-col justify-center">
-
-        <!-- ========================================================= -->
-        <!-- VIEW 1: HOME / CREATE OR JOIN ROOM                        -->
-        <!-- ========================================================= -->
-        <section id="view-home" class="animate-enter space-y-6">
-            <div class="text-center space-y-2 mb-6">
-                <span class="inline-block text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
-                    2-Player Online & Pass-and-Play
-                </span>
-                <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
-                    How well do you actually know your brother?
-                </h2>
-                <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
-                    Pick what <span class="text-sky-400 font-semibold">you</span> would do, then predict what <span class="text-orange-400 font-semibold">he</span> will pick across 8 chaotic dilemmas.
-                </p>
-            </div>
-
-            <!-- Mode Selector Toggle -->
-            <div class="glass-card rounded-2xl p-2 flex gap-2 max-w-md mx-auto">
-                <button id="mode-online-btn" onclick="setGameMode('online')" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-sky-500 text-slate-950 shadow-md transition cursor-pointer flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-wifi"></i> Online Room (2 Phones)
-                </button>
-                <button id="mode-local-btn" onclick="setGameMode('local')" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-mobile-screen"></i> Pass & Play (1 Screen)
-                </button>
-            </div>
-
-            <!-- ONLINE MULTIPLAYER SETUP CARD -->
-            <div id="online-setup-card" class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-                <div>
-                    <label for="player-nickname" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-                        Your Nickname
-                    </label>
-                    <input 
-                        type="text" 
-                        id="player-nickname" 
-                        maxlength="16"
-                        placeholder="e.g., Big Bro, Player 1, Chaos King..." 
-                        class="w-full px-4 py-3.5 bg-slate-950/90 border border-slate-700 rounded-2xl text-white font-semibold text-base focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30"
-                    >
-                </div>
-
-                <!-- Optional Firebase Realtime Database URL Override -->
-                <details class="bg-slate-900/75 border border-slate-800 rounded-2xl p-3.5 text-xs">
-                    <summary class="font-bold text-slate-300 cursor-pointer select-none flex items-center justify-between">
-                        <span>⚙️ Optional: Custom Firebase Realtime Database URL Override</span>
-                        <span class="text-[11px] text-sky-400 font-semibold">Default: PeerJS Mesh</span>
-                    </summary>
-                    <div class="mt-3 space-y-2">
-                        <p class="text-slate-400">
-                            Leave blank to use automatic PeerJS/WebRTC room sync (`WYR-BRO-[CODE]-[SLOT]`), or paste a `https://...-default-rtdb.firebaseio.com` URL to use Firebase REST sync.
-                        </p>
-                        <input
-                            type="url"
-                            id="firebase-rtdb-url"
-                            placeholder="https://your-project-default-rtdb.firebaseio.com"
-                            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-sky-500"
-                        >
-                    </div>
-                </details>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                    <!-- Create Room -->
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-lg mb-3">
-                                <i class="fa-solid fa-plus"></i>
-                            </div>
-                            <h3 class="font-display font-bold text-lg text-white">Create a Room</h3>
-                            <p class="text-xs text-slate-400 mt-1">Generate a 4-letter code and send it to your brother.</p>
-                        </div>
-                        <button onclick="createOnlineRoom()" id="create-room-btn" class="w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 transition cursor-pointer">
-                            Create Room
-                        </button>
-                    </div>
-
-                    <!-- Join Room -->
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center text-lg mb-3">
-                                <i class="fa-solid fa-right-to-bracket"></i>
-                            </div>
-                            <h3 class="font-display font-bold text-lg text-white">Join a Room</h3>
-                            <p class="text-xs text-slate-400 mt-1">Enter the 4-letter room code your brother created.</p>
-                        </div>
-                        <div class="flex gap-2">
-                            <input 
-                                type="text" 
-                                id="join-code-input" 
-                                maxlength="4"
-                                placeholder="ABCD" 
-                                class="w-24 px-3 py-3 bg-slate-950 border border-slate-700 rounded-xl text-center font-display font-bold text-lg uppercase tracking-widest text-white focus:outline-none focus:border-orange-500"
-                            >
-                            <button onclick="joinOnlineRoom()" id="join-room-btn" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-orange-500/20 transition cursor-pointer">
-                                Join
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PASS & PLAY (SOLO / 1 SCREEN) SETUP CARD -->
-            <div id="local-setup-card" class="hidden glass-card rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
-                <div class="flex items-center gap-3 pb-2 border-b border-slate-800">
-                    <span class="text-2xl">📱</span>
-                    <div>
-                        <h3 class="font-display font-bold text-lg text-white">Pass & Play Mode</h3>
-                        <p class="text-xs text-slate-400">Play on one device! Player 1 locks in secretly, then hands the phone to Player 2.</p>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-sky-400 mb-1.5">Player 1 Name</label>
-                        <input type="text" id="local-p1-name" value="Brother 1" maxlength="16" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold focus:outline-none focus:border-sky-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-orange-400 mb-1.5">Player 2 Name</label>
-                        <input type="text" id="local-p2-name" value="Brother 2" maxlength="16" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold focus:outline-none focus:border-orange-500">
-                    </div>
-                </div>
-                <button onclick="startLocalGame()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-orange-500 hover:opacity-95 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer">
-                    Start 8-Round Duel 🚀
-                </button>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-    <!-- TWO-PHONE ONLINE ROOM SYNC & GAME ENGINE                  -->
-    <!-- ========================================================= -->
-    <script type="module">
-        // --- 1. BUILT-IN DILEMMAS (24 CHAOTIC BROTHER PROMPTS) ---
-        const PROMPT_POOL = [
-            { a: "Fight 1 horse-sized duck", b: "Fight 100 duck-sized horses" },
-            { a: "Have to shout every thought out loud", b: "Never be able to speak again" },
-            { a: "Always have 1% phone battery", b: "Always have slow 1-bar Wi-Fi" },
-            { a: "Give up your favorite food forever", b: "Never listen to music again" },
-            { a: "Have your brother control your Instagram for a week", b: "Let your mom read all your group chats" },
-            { a: "Always have to wear wet socks", b: "Always have a tiny pebble in your shoe" },
-            { a: "Be famous for something super embarrassing", b: "Never be recognized for your biggest achievement" },
-            { a: "Have rewind button for your life", b: "Have pause button for your life" },
-            { a: "Only eat spicy food for a year", b: "Only eat completely bland unseasoned food for a year" },
-            { a: "Accidentally reply-all to a work/school email with a meme", b: "Accidentally send a voice note roasting someone to that person" },
-            { a: "Have super strength but no control over it", b: "Be able to fly, but only 2 feet off the ground" },
-            { a: "Never use YouTube/TikTok again", b: "Never play video games again" },
-            { a: "Wake up every morning to loud airhorn blasts", b: "Have to do 50 burpees before touching your phone every day" },
-            { a: "Have unlimited free flights but terrible hotels", b: "Stay in 5-star luxury hotels but only within 2 hours of home" },
-            { a: "Swap wardrobes with your brother for a month", b: "Swap haircuts with your brother for a month" },
-            { a: "Always show up 45 minutes early to everything", b: "Always show up 20 minutes late to everything" },
-            { a: "Have hands for feet", b: "Have feet for hands" },
-            { a: "Win $50,000 right now", b: "Your brother wins $200,000 and has to split it fairly with you" },
-            { a: "Only communicate using movie quotes", b: "Only communicate by singing everything" },
-            { a: "Survive a zombie apocalypse with your brother", b: "Survive a stranded island with your brother" },
-            { a: "Have a browser history leaked on a billboard", b: "Have your camera roll projected at a family dinner" },
-            { a: "Never get stuck in traffic again", b: "Never wait in a line again" },
-            { a: "Be able to talk to animals (they are rude)", b: "Speak every human language fluently" },
-            { a: "Eat a spoonful of mayo", b: "Drink a shot of hot sauce" }
-        ];
-
-        const TOTAL_ROUNDS = 8;
-
-        // --- 2. APP & TRANSPORT STATE ---
-        let peerInstance = null;
-        let activeDataConn = null;
-        let broadcastChannel = null;
-        let firebasePollTimer = null;
-        let reconnectTimer = null;
-        let reconnectAttempts = 0;
-        let isLeavingRoom = false;
-
-        let syncBackend = 'peerjs'; // 'peerjs' | 'firebase'
-        let customFirebaseBaseUrl = '';
-        let syncReady = false;
-
-        let gameMode = 'online'; // 'online' or 'local'
-        let roomCode = null;
-        let myRole = null; // 'p1' or 'p2'
-        let currentRoomData = null;
-        let customPromptsBuffer = [];
-
-        // Current turn UI selections
-        let selectedMyChoice = null;
-        let selectedPrediction = null;
-        let localTurnStep = 'p1'; // For Pass & Play: 'p1' -> 'handoff' -> 'p2' -> 'reveal'
-        let lastConfettiRound = -1;
-
-        function getChannelPeerId(code, slot) {
-            return `WYR-BRO-${code}-${slot}`;
-        }
-
-        function getNormalizedFirebaseUrl() {
-            const input = document.getElementById('firebase-rtdb-url');
-            const raw = (input ? input.value : customFirebaseBaseUrl || '').trim();
-            if (!raw) return '';
-            return raw.replace(/\/+$/, '');
-        }
-
-        function updateConnectionBadge(state, text) {
-            const dot = document.getElementById('connection-dot');
-            const label = document.getElementById('connection-text');
-            if (!dot || !label) return;
-
-            if (state === 'connected') {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                label.textContent = text || 'Online Sync';
-            } else if (state === 'connecting') {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-                label.textContent = text || 'Syncing...';
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-sky-400';
-                label.textContent = text || 'Pass & Play Ready';
-            }
-        }
-
-        // Initialize signaling readiness immediately so the top-right badge reflects active sync
-        function initOnlineSyncLayer() {
-            const fbUrl = getNormalizedFirebaseUrl();
-            if (fbUrl) {
-                syncBackend = 'firebase';
-                customFirebaseBaseUrl = fbUrl;
-                syncReady = true;
-                updateConnectionBadge('connected', 'Online Sync');
-                return;
-            }
-
-            syncBackend = 'peerjs';
-            if (typeof window.Peer !== 'undefined') {
-                syncReady = true;
-                updateConnectionBadge('connected', 'Online Sync');
-            } else {
-                syncReady = false;
-                updateConnectionBadge('connecting', 'Syncing...');
-                setTimeout(() => {
-                    if (typeof window.Peer !== 'undefined') {
-                        syncReady = true;
-                        updateConnectionBadge('connected', 'Online Sync');
-                    } else {
-                        updateConnectionBadge('local', 'Local / P&P Ready');
-                    }
-                }, 1200);
-            }
-        }
-
-        initOnlineSyncLayer();
-
-        const firebaseUrlInput = document.getElementById('firebase-rtdb-url');
-        if (firebaseUrlInput) {
-            firebaseUrlInput.addEventListener('change', () => {
-                initOnlineSyncLayer();
-                showToast(
-                    getNormalizedFirebaseUrl()
-                        ? 'Firebase Realtime Database URL override enabled.'
-                        : 'Switched back to PeerJS WebRTC room mesh.',
-                    'info'
-                );
-            });
-        }
-
-        // --- 3. HELPER UTILITIES ---
-        function generateRoomCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-            let code = '';
-            for (let i = 0; i < 4; i++) {
-                code += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            return code;
-        }
-
-        function buildDeck(customList = []) {
-            const shuffled = [...PROMPT_POOL].sort(() => Math.random() - 0.5);
-            const combined = [...customList, ...shuffled];
-            return combined.slice(0, TOTAL_ROUNDS);
-        }
-
-        function showToast(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                info: 'bg-slate-900 border-slate-700 text-white',
-                success: 'bg-emerald-950 border-emerald-500 text-emerald-200',
-                error: 'bg-rose-950 border-rose-500 text-rose-200',
-                warn: 'bg-amber-950 border-amber-500 text-amber-200'
-            };
-            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold animate-enter pointer-events-auto`;
-            toast.textContent = msg;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.2s ease';
-                setTimeout(() => toast.remove(), 200);
-            }, 2800);
-        }
-
-        function switchView(viewId) {
-            ['view-home', 'view-lobby', 'view-game', 'view-summary'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-            });
-            document.getElementById(viewId).classList.remove('hidden');
-
-            const leaveBtn = document.getElementById('leave-room-btn');
-            if (viewId === 'view-home') {
-                leaveBtn.classList.add('hidden');
-            } else {
-                leaveBtn.classList.remove('hidden');
-            }
-        }
-
-        // --- 4. TRANSPORT LAYER (PEERJS + BROADCASTCHANNEL + OPTIONAL FIREBASE) ---
-        function cleanupTransports() {
-            if (reconnectTimer) {
-                clearTimeout(reconnectTimer);
-                reconnectTimer = null;
-            }
-            if (firebasePollTimer) {
-                clearInterval(firebasePollTimer);
-                firebasePollTimer = null;
-            }
-            if (broadcastChannel) {
-                broadcastChannel.close();
-                broadcastChannel = null;
-            }
-            if (activeDataConn) {
-                try { activeDataConn.close(); } catch (e) {}
-                activeDataConn = null;
-            }
-            if (peerInstance) {
-                try { peerInstance.destroy(); } catch (e) {}
-                peerInstance = null;
-            }
-        }
-
-        function applyIncomingRoomState(incoming) {
-            if (!incoming || !incoming.roomCode) return;
-            const prevRound = currentRoomData ? currentRoomData.currentRound : -1;
-            const prevPhase = currentRoomData ? currentRoomData.roundPhase : null;
-            currentRoomData = incoming;
-
-            if (incoming.currentRound !== prevRound || (incoming.roundPhase === 'selecting' && prevPhase !== 'selecting')) {
-                selectedMyChoice = null;
-                selectedPrediction = null;
-            }
-            renderSyncedState(incoming);
-        }
-
-        function bindDataConnection(conn) {
-            activeDataConn = conn;
-            conn.on('open', () => {
-                reconnectAttempts = 0;
-                updateConnectionBadge('connected', 'Online Sync');
-                if (currentRoomData) {
-                    conn.send({ type: 'STATE_SYNC', payload: currentRoomData });
-                }
-            });
-            conn.on('data', (msg) => {
-                if (!msg || typeof msg !== 'object') return;
-                if (msg.type === 'STATE_SYNC' && msg.payload) {
-                    applyIncomingRoomState(msg.payload);
-                } else if (msg.type === 'REQUEST_SYNC' && currentRoomData) {
-                    conn.send({ type: 'STATE_SYNC', payload: currentRoomData });
-                } else if (msg.type === 'PLAYER_JOINED' && myRole === 'p1' && currentRoomData) {
-                    const updated = {
-                        ...currentRoomData,
-                        p2: currentRoomData.p2 || msg.p2
-                    };
-                    broadcastRoomState(updated);
-                }
-            });
-            conn.on('close', () => {
-                if (!isLeavingRoom && roomCode) {
-                    updateConnectionBadge('connecting', 'Reconnecting...');
-                    scheduleReconnect();
-                }
-            });
-            conn.on('error', () => {
-                if (!isLeavingRoom && roomCode) {
-                    scheduleReconnect();
-                }
-            });
-        }
-
-        function scheduleReconnect() {
-            if (isLeavingRoom || !roomCode || gameMode !== 'online') return;
-            if (reconnectTimer) clearTimeout(reconnectTimer);
-            reconnectAttempts += 1;
-            const delay = Math.min(1200 * reconnectAttempts, 6000);
-            updateConnectionBadge('connecting', 'Reconnecting...');
-
-            reconnectTimer = setTimeout(() => {
-                if (isLeavingRoom || !roomCode) return;
-                if (syncBackend === 'peerjs') {
-                    setupPeerForRoom(roomCode, myRole, currentRoomData?.[myRole]?.name || 'Player');
-                }
-            }, delay);
-        }
-
-        function setupPeerForRoom(code, role, nickname) {
-            if (peerInstance) {
-                try { peerInstance.destroy(); } catch (e) {}
-                peerInstance = null;
-            }
-
-            const slot = role === 'p1' ? 'HOST' : 'GUEST';
-            const peerId = getChannelPeerId(code, slot);
-            updateConnectionBadge('connecting', 'Online Sync');
-
-            const peer = new window.Peer(peerId, {
-                debug: 0
-            });
-            peerInstance = peer;
-
-            peer.on('open', () => {
-                reconnectAttempts = 0;
-                updateConnectionBadge('connected', 'Online Sync');
-
-                if (role === 'p2') {
-                    const hostPeerId = getChannelPeerId(code, 'HOST');
-                    const conn = peer.connect(hostPeerId, { reliable: true });
-                    bindDataConnection(conn);
-                    conn.on('open', () => {
-                        conn.send({
-                            type: 'PLAYER_JOINED',
-                            p2: {
-                                name: nickname,
-                                score: 0,
-                                correctPredictions: 0,
-                                choice: null,
-                                prediction: null,
-                                locked: false
-                            }
-                        });
-                        conn.send({ type: 'REQUEST_SYNC' });
-                    });
-                }
-            });
-
-            peer.on('connection', (incomingConn) => {
-                bindDataConnection(incomingConn);
-                if (currentRoomData) {
-                    incomingConn.on('open', () => {
-                        incomingConn.send({ type: 'STATE_SYNC', payload: currentRoomData });
-                    });
-                }
-            });
-
-            peer.on('disconnected', () => {
-                if (!isLeavingRoom) {
-                    updateConnectionBadge('connecting', 'Reconnecting...');
-                    try { peer.reconnect(); } catch (e) { scheduleReconnect(); }
-                }
-            });
-
-            peer.on('error', (err) => {
-                if (err && err.type === 'unavailable-id') {
-                    const altPeer = new window.Peer(undefined, { debug: 0 });
-                    peerInstance = altPeer;
-                    altPeer.on('open', () => {
-                        updateConnectionBadge('connected', 'Online Sync');
-                        if (role === 'p2') {
-                            const conn = altPeer.connect(getChannelPeerId(code, 'HOST'), { reliable: true });
-                            bindDataConnection(conn);
-                        }
-                    });
-                } else if (!isLeavingRoom) {
-                    scheduleReconnect();
-                }
-            });
-        }
-
-        function setupSameBrowserChannel(code) {
-            if (typeof BroadcastChannel === 'undefined') return;
-            if (broadcastChannel) broadcastChannel.close();
-            broadcastChannel = new BroadcastChannel(`WYR-BRO-${code}`);
-            broadcastChannel.onmessage = (event) => {
-                const msg = event.data;
-                if (!msg || typeof msg !== 'object') return;
-                if (msg.type === 'STATE_SYNC' && msg.payload) {
-                    applyIncomingRoomState(msg.payload);
-                } else if (msg.type === 'PLAYER_JOINED' && myRole === 'p1' && currentRoomData) {
-                    const updated = {
-                        ...currentRoomData,
-                        p2: currentRoomData.p2 || msg.p2
-                    };
-                    broadcastRoomState(updated);
-                } else if (msg.type === 'REQUEST_SYNC' && currentRoomData) {
-                    broadcastChannel.postMessage({ type: 'STATE_SYNC', payload: currentRoomData });
-                }
-            };
-        }
-
-        async function writeFirebaseRoom(code, stateObj) {
-            const baseUrl = getNormalizedFirebaseUrl();
-            if (!baseUrl) return false;
-            const endpoint = `${baseUrl}/wyr_bro_rooms/${code}.json`;
-            const res = await fetch(endpoint, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(stateObj)
-            });
-            return res.ok;
-        }
-
-        async function readFirebaseRoom(code) {
-            const baseUrl = getNormalizedFirebaseUrl();
-            if (!baseUrl) return null;
-            const endpoint = `${baseUrl}/wyr_bro_rooms/${code}.json`;
-            const res = await fetch(endpoint);
-            if (!res.ok) return null;
-            return await res.json();
-        }
-
-        function startFirebasePolling(code) {
-            if (firebasePollTimer) clearInterval(firebasePollTimer);
-            firebasePollTimer = setInterval(async () => {
-                if (isLeavingRoom || !code) return;
-                try {
-                    const remote = await readFirebaseRoom(code);
-                    if (remote) {
-                        updateConnectionBadge('connected', 'Online Sync');
-                        applyIncomingRoomState(remote);
-                    }
-                } catch (e) {
-                    updateConnectionBadge('connecting', 'Reconnecting...');
-                }
-            }, 1000);
-        }
-
-        async function broadcastRoomState(nextState) {
-            currentRoomData = nextState;
-            applyIncomingRoomState(nextState);
-
-            if (broadcastChannel) {
-                try {
-                    broadcastChannel.postMessage({ type: 'STATE_SYNC', payload: nextState });
-                } catch (e) {}
-            }
-
-            if (activeDataConn && activeDataConn.open) {
-                try {
-                    activeDataConn.send({ type: 'STATE_SYNC', payload: nextState });
-                } catch (e) {}
-            }
-
-            if (syncBackend === 'firebase' && roomCode) {
-                try {
-                    await writeFirebaseRoom(roomCode, nextState);
-                    updateConnectionBadge('connected', 'Online Sync');
-                } catch (e) {
-                    updateConnectionBadge('connecting', 'Reconnecting...');
-                }
-            }
-        }
-
-        // --- 5. MODE SWITCHING & ROOM CREATION/JOINING ---
-        window.setGameMode = function(mode) {
-            gameMode = mode;
-            const onlineBtn = document.getElementById('mode-online-btn');
-            const localBtn = document.getElementById('mode-local-btn');
-            const onlineCard = document.getElementById('online-setup-card');
-            const localCard = document.getElementById('local-setup-card');
-
-            if (mode === 'online') {
-                onlineBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-sky-500 text-slate-950 shadow-md transition cursor-pointer flex items-center justify-center gap-1.5';
-                localBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5';
-                onlineCard.classList.remove('hidden');
-                localCard.classList.add('hidden');
-                initOnlineSyncLayer();
-            } else {
-                localBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-orange-500 text-slate-950 shadow-md transition cursor-pointer flex items-center justify-center gap-1.5';
-                onlineBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5';
-                localCard.classList.remove('hidden');
-                onlineCard.classList.add('hidden');
-                updateConnectionBadge('local', 'Pass & Play Ready');
-            }
-        };
-
-        window.createOnlineRoom = async function() {
-            initOnlineSyncLayer();
-            if (!syncReady) {
-                showToast("Initializing online sync... try again in a moment.", "warn");
-                return;
-            }
-            const nicknameInput = document.getElementById('player-nickname');
-            const nickname = nicknameInput.value.trim() || 'Player 1';
-
-            const btn = document.getElementById('create-room-btn');
-            btn.disabled = true;
-            btn.textContent = 'Creating...';
-
-            try {
-                isLeavingRoom = false;
-                cleanupTransports();
-
-                const code = generateRoomCode();
-                const initialData = {
-                    roomCode: code,
-                    status: 'lobby',
-                    currentRound: 0,
-                    roundPhase: 'selecting',
-                    prompts: buildDeck(),
-                    p1: {
-                        name: nickname,
-                        score: 0,
-                        correctPredictions: 0,
-                        choice: null,
-                        prediction: null,
-                        locked: false
-                    },
-                    p2: null,
-                    history: [],
-                    createdAt: Date.now()
-                };
-
-                roomCode = code;
-                myRole = 'p1';
-                currentRoomData = initialData;
-                customPromptsBuffer = [];
-
-                setupSameBrowserChannel(code);
-                if (syncBackend === 'firebase') {
-                    await writeFirebaseRoom(code, initialData);
-                    startFirebasePolling(code);
-                } else {
-                    setupPeerForRoom(code, 'p1', nickname);
-                }
-
-                updateConnectionBadge('connected', 'Online Sync');
-                switchView('view-lobby');
-                renderSyncedState(initialData);
-                showToast(`Room ${code} created! Share the code with your brother.`, 'success');
-            } catch (err) {
-                console.error(err);
-                showToast("Could not create room. Check connection and retry.", "error");
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Create Room';
-            }
-        };
-
-        window.joinOnlineRoom = async function() {
-            initOnlineSyncLayer();
-            if (!syncReady) {
-                showToast("Initializing online sync... try again in a moment.", "warn");
-                return;
-            }
-            const nickname = document.getElementById('player-nickname').value.trim() || 'Player 2';
-            const code = document.getElementById('join-code-input').value.trim().toUpperCase();
-
-            if (code.length !== 4) {
-                showToast("Enter a valid 4-letter room code!", "warn");
-                return;
-            }
-
-            const btn = document.getElementById('join-room-btn');
-            btn.disabled = true;
-            btn.textContent = '...';
-
-            try {
-                isLeavingRoom = false;
-                cleanupTransports();
-
-                roomCode = code;
-                myRole = 'p2';
-
-                const p2Profile = {
-                    name: nickname,
-                    score: 0,
-                    correctPredictions: 0,
-                    choice: null,
-                    prediction: null,
-                    locked: false
-                };
-
-                const placeholderRoom = {
-                    roomCode: code,
-                    status: 'lobby',
-                    currentRound: 0,
-                    roundPhase: 'selecting',
-                    prompts: buildDeck(),
-                    p1: { name: 'Host Brother', score: 0, correctPredictions: 0, choice: null, prediction: null, locked: false },
-                    p2: p2Profile,
-                    history: []
-                };
-
-                currentRoomData = placeholderRoom;
-                setupSameBrowserChannel(code);
-
-                if (syncBackend === 'firebase') {
-                    const existing = await readFirebaseRoom(code);
-                    const merged = existing
-                        ? { ...existing, p2: existing.p2 || p2Profile }
-                        : placeholderRoom;
-                    await writeFirebaseRoom(code, merged);
-                    currentRoomData = merged;
-                    startFirebasePolling(code);
-                } else {
-                    setupPeerForRoom(code, 'p2', nickname);
-                    if (broadcastChannel) {
-                        broadcastChannel.postMessage({ type: 'PLAYER_JOINED', p2: p2Profile });
-                        broadcastChannel.postMessage({ type: 'REQUEST_SYNC' });
-                    }
-                }
-
-                updateConnectionBadge('connected', 'Online Sync');
-                switchView('view-lobby');
-                renderSyncedState(currentRoomData);
-                showToast(`Joined Room ${code}!`, 'success');
-            } catch (err) {
-                console.error(err);
-                showToast("Could not join room. Check code and try again.", "error");
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Join';
-            }
-        };
-
-        // --- 6. LOBBY & CUSTOM PROMPT ACTIONS ---
-        window.copyRoomCode = function() {
-            if (!roomCode) return;
-            const temp = document.createElement('textarea');
-            temp.value = roomCode;
-            temp.style.position = 'fixed';
-            temp.style.left = '-9999px';
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast(`Copied room code: ${roomCode}`, 'success');
-            } catch (e) {
-                showToast(`Room code is ${roomCode}`, 'info');
-            }
-            document.body.removeChild(temp);
-        };
-
-        window.addCustomPromptToRoom = async function() {
-            if (myRole !== 'p1' || !roomCode || !currentRoomData) return;
-            const optA = document.getElementById('custom-opt-a').value.trim();
-            const optB = document.getElementById('custom-opt-b').value.trim();
-
-            if (!optA || !optB) {
-                showToast("Fill in both Option A and Option B!", "warn");
-                return;
-            }
-            if (customPromptsBuffer.length >= 4) {
-                showToast("Max 4 custom questions per game!", "warn");
-                return;
-            }
-
-            customPromptsBuffer.push({ a: optA, b: optB });
-            const newDeck = buildDeck(customPromptsBuffer);
-            const updated = { ...currentRoomData, prompts: newDeck };
-
-            await broadcastRoomState(updated);
-            document.getElementById('custom-opt-a').value = '';
-            document.getElementById('custom-opt-b').value = '';
-            document.getElementById('custom-count-badge').textContent = `${customPromptsBuffer.length} custom added`;
-            showToast("Added custom dilemma to the deck!", "success");
-        };
-
-        window.startOnlineGame = async function() {
-            if (myRole !== 'p1' || !currentRoomData || !currentRoomData.p2) return;
-            const nextState = {
-                ...currentRoomData,
-                status: 'playing',
-                currentRound: 0,
-                roundPhase: 'selecting',
-                p1: { ...currentRoomData.p1, choice: null, prediction: null, locked: false },
-                p2: { ...currentRoomData.p2, choice: null, prediction: null, locked: false }
-            };
-            await broadcastRoomState(nextState);
-        };
-
-        // --- 7. PASS & PLAY (LOCAL 1-SCREEN FALLBACK) ---
-        window.startLocalGame = function() {
-            const p1Name = document.getElementById('local-p1-name').value.trim() || 'Brother 1';
-            const p2Name = document.getElementById('local-p2-name').value.trim() || 'Brother 2';
-
-            gameMode = 'local';
-            myRole = 'p1';
-            localTurnStep = 'p1';
-            selectedMyChoice = null;
-            selectedPrediction = null;
-            updateConnectionBadge('local', 'Pass & Play Ready');
-
-            currentRoomData = {
-                roomCode: 'LOCAL',
-                status: 'playing',
-                currentRound: 0,
-                roundPhase: 'selecting',
-                prompts: buildDeck(),
-                p1: { name: p1Name, score: 0, correctPredictions: 0, choice: null, prediction: null, locked: false },
-                p2: { name: p2Name, score: 0, correctPredictions: 0, choice: null, prediction: null, locked: false },
-                history: []
-            };
-
-            renderSyncedState(currentRoomData);
-        };
-
-        window.revealLocalP2Turn = function() {
-            localTurnStep = 'p2';
-            myRole = 'p2';
-            selectedMyChoice = null;
-            selectedPrediction = null;
-            document.getElementById('local-handoff-screen').classList.add('hidden');
-            document.getElementById('step-selection').classList.remove('hidden');
-            renderSelectionUI(currentRoomData);
-        };
-
-        // --- 8. MAIN UI STATE SYNCHRONIZER ---
-        function renderSyncedState(data) {
-            if (data.status === 'lobby') {
-                switchView('view-lobby');
-                document.getElementById('lobby-room-code').textContent = data.roomCode;
-                document.getElementById('lobby-p1-name').textContent = data.p1.name;
-
-                const customBox = document.getElementById('host-custom-prompt-box');
-                if (myRole === 'p1') {
-                    customBox.classList.remove('hidden');
-                } else {
-                    customBox.classList.add('hidden');
-                }
-
-                const startBtn = document.getElementById('start-online-game-btn');
-                if (data.p2) {
-                    document.getElementById('lobby-p2-name').textContent = data.p2.name;
-                    document.getElementById('lobby-p2-name').className = 'font-bold text-white text-base';
-                    document.getElementById('lobby-p2-sub').textContent = 'Connected & Ready';
-                    document.getElementById('lobby-p2-sub').className = 'text-xs text-orange-400 font-semibold';
-                    document.getElementById('lobby-p2-badge').textContent = 'Ready';
-                    document.getElementById('lobby-p2-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
-                    document.getElementById('lobby-p2-card').className = 'bg-slate-900/90 border-2 border-orange-500/40 rounded-2xl p-4 flex items-center justify-between';
-
-                    if (myRole === 'p1') {
-                        startBtn.disabled = false;
-                        startBtn.textContent = 'Start 8-Round Duel 🚀';
-                        startBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-orange-500 hover:opacity-95 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer';
-                    } else {
-                        startBtn.disabled = true;
-                        startBtn.textContent = `Waiting for ${data.p1.name} to press Start...`;
-                        startBtn.className = 'w-full py-4 rounded-2xl bg-slate-800 text-sky-400 font-bold text-sm animate-pulse-slow';
-                    }
-                } else {
-                    document.getElementById('lobby-p2-name').textContent = 'Waiting for brother...';
-                    document.getElementById('lobby-p2-name').className = 'font-bold text-slate-400 text-base';
-                    document.getElementById('lobby-p2-sub').textContent = 'Share code above';
-                    document.getElementById('lobby-p2-badge').textContent = 'Empty';
-                    document.getElementById('lobby-p2-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400';
-                    startBtn.disabled = true;
-                    startBtn.textContent = 'Waiting for Player 2 to Join...';
-                    startBtn.className = 'w-full py-4 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-base cursor-not-allowed';
-                }
-                return;
-            }
-
-            if (data.status === 'playing') {
-                switchView('view-game');
-                document.getElementById('game-p1-name').textContent = data.p1.name;
-                document.getElementById('game-p1-score').textContent = `${data.p1.score} pts`;
-                document.getElementById('game-p2-name').textContent = data.p2 ? data.p2.name : 'Player 2';
-                document.getElementById('game-p2-score').textContent = `${data.p2 ? data.p2.score : 0} pts`;
-                document.getElementById('round-indicator').textContent = `Round ${data.currentRound + 1} / ${TOTAL_ROUNDS}`;
-
-                const passBanner = document.getElementById('pass-device-banner');
-                if (gameMode === 'local') {
-                    passBanner.classList.remove('hidden');
-                    passBanner.textContent = localTurnStep === 'p1' ? `${data.p1.name}'s Turn` : `${data.p2.name}'s Turn`;
-                } else {
-                    passBanner.classList.add('hidden');
-                }
-
-                if (data.roundPhase === 'selecting') {
-                    document.getElementById('step-reveal').classList.add('hidden');
-                    if (gameMode === 'local' && localTurnStep === 'handoff') {
-                        document.getElementById('step-selection').classList.add('hidden');
-                        document.getElementById('local-handoff-screen').classList.remove('hidden');
-                        document.getElementById('handoff-target-name').textContent = data.p2.name;
-                    } else {
-                        document.getElementById('local-handoff-screen').classList.add('hidden');
-                        document.getElementById('step-selection').classList.remove('hidden');
-                        renderSelectionUI(data);
-                    }
-                } else if (data.roundPhase === 'reveal') {
-                    document.getElementById('step-selection').classList.add('hidden');
-                    document.getElementById('local-handoff-screen').classList.add('hidden');
-                    document.getElementById('step-reveal').classList.remove('hidden');
-                    renderRevealUI(data);
-                }
-                return;
-            }
-
-            if (data.status === 'finished') {
-                switchView('view-summary');
-                renderSummaryUI(data);
-            }
-        }
-
-        // --- 9. STEP 1: DUAL CHOICE SELECTION LOGIC ---
-        function renderSelectionUI(data) {
-            const prompt = data.prompts[data.currentRound];
-            document.getElementById('prompt-text-a').textContent = prompt.a;
-            document.getElementById('prompt-text-b').textContent = prompt.b;
-            document.getElementById('card-my-A-text').textContent = prompt.a;
-            document.getElementById('card-my-B-text').textContent = prompt.b;
-            document.getElementById('card-pred-A-text').textContent = prompt.a;
-            document.getElementById('card-pred-B-text').textContent = prompt.b;
-
-            const me = data[myRole] || { name: 'Player', choice: null, prediction: null, locked: false };
-            const brotherRole = myRole === 'p1' ? 'p2' : 'p1';
-            const brother = data[brotherRole] || { name: 'Brother', choice: null, prediction: null, locked: false };
-
-            if (gameMode === 'local') {
-                document.getElementById('my-choice-label').textContent = `What ${me.name} would pick:`;
-                document.getElementById('pred-choice-label').textContent = `Predict what ${brother.name} will pick:`;
-            } else {
-                document.getElementById('my-choice-label').textContent = `What YOU would pick:`;
-                document.getElementById('pred-choice-label').textContent = `Predict what ${brother.name} picked:`;
-            }
-
-            const oppPill = document.getElementById('live-opponent-status');
-            if (gameMode === 'local') {
-                oppPill.textContent = localTurnStep === 'p1' ? '1st Turn (Secret)' : '2nd Turn (Final)';
-                oppPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
-            } else if (brother.locked) {
-                oppPill.textContent = `✅ ${brother.name} Locked In!`;
-                oppPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
-            } else {
-                oppPill.textContent = `⏳ ${brother.name} thinking...`;
-                oppPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 animate-pulse-slow';
-            }
-
-            const effectiveMyChoice = me.locked ? me.choice : selectedMyChoice;
-            const effectivePred = me.locked ? me.prediction : selectedPrediction;
-
-            document.getElementById('btn-my-A').classList.toggle('option-a-selected', effectiveMyChoice === 'A');
-            document.getElementById('btn-my-B').classList.toggle('option-b-selected', effectiveMyChoice === 'B');
-            document.getElementById('btn-pred-A').classList.toggle('option-a-selected', effectivePred === 'A');
-            document.getElementById('btn-pred-B').classList.toggle('option-b-selected', effectivePred === 'B');
-
-            document.getElementById('my-choice-badge').textContent = effectiveMyChoice ? `Picked ${effectiveMyChoice}` : 'Required';
-            document.getElementById('my-choice-badge').className = effectiveMyChoice ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-slate-500';
-
-            document.getElementById('pred-choice-badge').textContent = effectivePred ? `Predicted ${effectivePred}` : 'Required';
-            document.getElementById('pred-choice-badge').className = effectivePred ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-slate-500';
-
-            const lockBtn = document.getElementById('lock-in-btn');
-            if (me.locked) {
-                lockBtn.disabled = true;
-                lockBtn.textContent = `Locked In! Waiting for ${brother.name}... ⏳`;
-                lockBtn.className = 'w-full py-4 rounded-2xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-extrabold text-base cursor-not-allowed animate-pulse-slow';
-            } else if (effectiveMyChoice && effectivePred) {
-                lockBtn.disabled = false;
-                lockBtn.textContent = 'Lock In Choices 🔒';
-                lockBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-orange-500 hover:opacity-95 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer';
-            } else {
-                lockBtn.disabled = true;
-                lockBtn.textContent = 'Select Both Choices to Lock In 🔒';
-                lockBtn.className = 'w-full py-4 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-base cursor-not-allowed';
-            }
-        }
-
-        window.selectMyChoice = function(opt) {
-            if (currentRoomData && currentRoomData[myRole]?.locked) return;
-            selectedMyChoice = opt;
-            renderSelectionUI(currentRoomData);
-        };
-
-        window.selectPrediction = function(opt) {
-            if (currentRoomData && currentRoomData[myRole]?.locked) return;
-            selectedPrediction = opt;
-            renderSelectionUI(currentRoomData);
-        };
-
-        window.submitRoundChoices = async function() {
-            if (!selectedMyChoice || !selectedPrediction || !currentRoomData) return;
-
-            if (gameMode === 'local') {
-                if (localTurnStep === 'p1') {
-                    currentRoomData.p1.choice = selectedMyChoice;
-                    currentRoomData.p1.prediction = selectedPrediction;
-                    currentRoomData.p1.locked = true;
-                    localTurnStep = 'handoff';
-                    renderSyncedState(currentRoomData);
-                } else if (localTurnStep === 'p2') {
-                    currentRoomData.p2.choice = selectedMyChoice;
-                    currentRoomData.p2.prediction = selectedPrediction;
-                    currentRoomData.p2.locked = true;
-                    computeAndApplyRoundScore(currentRoomData);
-                    currentRoomData.roundPhase = 'reveal';
-                    renderSyncedState(currentRoomData);
-                }
-                return;
-            }
-
-            const lockBtn = document.getElementById('lock-in-btn');
-            lockBtn.disabled = true;
-            lockBtn.textContent = 'Locking in...';
-
-            const latest = {
-                ...currentRoomData,
-                p1: { ...(currentRoomData.p1 || {}) },
-                p2: { ...(currentRoomData.p2 || { name: 'Brother', score: 0, correctPredictions: 0 }) }
-            };
-
-            latest[myRole] = {
-                ...latest[myRole],
-                choice: selectedMyChoice,
-                prediction: selectedPrediction,
-                locked: true
-            };
-
-            if (latest.p1.locked && latest.p2.locked && latest.roundPhase === 'selecting') {
-                computeAndApplyRoundScore(latest);
-                latest.roundPhase = 'reveal';
-            }
-
-            await broadcastRoomState(latest);
-        };
-
-        // --- 10. SCORING & REVEAL LOGIC ---
-        function computeAndApplyRoundScore(data) {
-            const p1Correct = data.p1.prediction === data.p2.choice;
-            const p2Correct = data.p2.prediction === data.p1.choice;
-            const bothCorrect = p1Correct && p2Correct;
-
-            let p1Earned = p1Correct ? 100 : 0;
-            let p2Earned = p2Correct ? 100 : 0;
-
-            if (bothCorrect) {
-                p1Earned += 50;
-                p2Earned += 50;
-            }
-
-            data.p1.score += p1Earned;
-            data.p2.score += p2Earned;
-            if (p1Correct) data.p1.correctPredictions += 1;
-            if (p2Correct) data.p2.correctPredictions += 1;
-
-            const prompt = data.prompts[data.currentRound];
-            data.history = data.history || [];
-            data.history.push({
-                round: data.currentRound + 1,
-                promptA: prompt.a,
-                promptB: prompt.b,
-                p1Choice: data.p1.choice,
-                p1Pred: data.p1.prediction,
-                p1Correct,
-                p1Earned,
-                p2Choice: data.p2.choice,
-                p2Pred: data.p2.prediction,
-                p2Correct,
-                p2Earned,
-                sameBraincell: data.p1.choice === data.p2.choice
-            });
-        }
-
-        function renderRevealUI(data) {
-            const lastRound = data.history[data.history.length - 1];
-            if (!lastRound) return;
-
-            const badge = document.getElementById('reveal-vibe-badge');
-            const headline = document.getElementById('reveal-headline');
-
-            if (lastRound.p1Correct && lastRound.p2Correct) {
-                badge.textContent = 'BROTHER TELEPATHY (+50 BONUS) 🧠⚡';
-                badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
-                headline.textContent = 'You both read each other’s minds!';
-
-                if (lastConfettiRound !== data.currentRound && typeof confetti === 'function') {
-                    lastConfettiRound = data.currentRound;
-                    confetti({ particleCount: 65, spread: 60, origin: { y: 0.65 } });
-                }
-            } else if (!lastRound.p1Correct && !lastRound.p2Correct) {
-                badge.textContent = 'TOTAL STRANGERS 💀';
-                badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-rose-500/20 text-rose-400 border border-rose-500/40';
-                headline.textContent = 'Neither of you knows the other at all!';
-            } else if (lastRound.sameBraincell) {
-                badge.textContent = 'SAME BRAINCELL 🤝';
-                badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/40';
-                headline.textContent = 'You picked the exact same thing!';
-            } else {
-                badge.textContent = 'MIND READER 🧠';
-                badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40';
-                const readerName = lastRound.p1Correct ? data.p1.name : data.p2.name;
-                headline.textContent = `${readerName} nailed the prediction!`;
-            }
-
-            document.getElementById('rev-p1-name').textContent = data.p1.name;
-            document.getElementById('rev-p1-pts').textContent = `+${lastRound.p1Earned} pts`;
-            document.getElementById('rev-p1-pts').className = lastRound.p1Earned > 0
-                ? 'font-extrabold text-xs px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                : 'font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400';
-            document.getElementById('rev-p1-actual').textContent = `${lastRound.p1Choice}: ${lastRound.p1Choice === 'A' ? lastRound.promptA : lastRound.promptB}`;
-            document.getElementById('rev-p1-pred').innerHTML = lastRound.p1Correct
-                ? `<span class="text-emerald-400">✅ Option ${lastRound.p1Pred} (Spot on!)</span>`
-                : `<span class="text-rose-400">❌ Option ${lastRound.p1Pred} (Wrong!)</span>`;
-
-            document.getElementById('rev-p2-name').textContent = data.p2.name;
-            document.getElementById('rev-p2-pts').textContent = `+${lastRound.p2Earned} pts`;
-            document.getElementById('rev-p2-pts').className = lastRound.p2Earned > 0
-                ? 'font-extrabold text-xs px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                : 'font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400';
-            document.getElementById('rev-p2-actual').textContent = `${lastRound.p2Choice}: ${lastRound.p2Choice === 'A' ? lastRound.promptA : lastRound.promptB}`;
-            document.getElementById('rev-p2-pred').innerHTML = lastRound.p2Correct
-                ? `<span class="text-emerald-400">✅ Option ${lastRound.p2Pred} (Spot on!)</span>`
-                : `<span class="text-rose-400">❌ Option ${lastRound.p2Pred} (Wrong!)</span>`;
-
-            const nextBtn = document.getElementById('next-round-btn');
-            const waitMsg = document.getElementById('waiting-host-next-msg');
-            const isFinalRound = data.currentRound + 1 >= TOTAL_ROUNDS;
-            nextBtn.textContent = isFinalRound ? 'See Final Telepathy Results 🏆' : 'Next Round ➡️';
-
-            if (gameMode === 'local' || myRole === 'p1') {
-                nextBtn.classList.remove('hidden');
-                waitMsg.classList.add('hidden');
-            } else {
-                nextBtn.classList.add('hidden');
-                waitMsg.classList.remove('hidden');
-            }
-        }
-
-        window.advanceToNextRound = async function() {
-            if (!currentRoomData) return;
-            const nextRoundIdx = currentRoomData.currentRound + 1;
-            const isFinished = nextRoundIdx >= TOTAL_ROUNDS;
-
-            if (gameMode === 'local') {
-                if (isFinished) {
-                    currentRoomData.status = 'finished';
-                } else {
-                    currentRoomData.currentRound = nextRoundIdx;
-                    currentRoomData.roundPhase = 'selecting';
-                    currentRoomData.p1.choice = null;
-                    currentRoomData.p1.prediction = null;
-                    currentRoomData.p1.locked = false;
-                    currentRoomData.p2.choice = null;
-                    currentRoomData.p2.prediction = null;
-                    currentRoomData.p2.locked = false;
-                    localTurnStep = 'p1';
-                    myRole = 'p1';
-                    selectedMyChoice = null;
-                    selectedPrediction = null;
-                }
-                renderSyncedState(currentRoomData);
-                return;
-            }
-
-            if (myRole !== 'p1') return;
-
-            const nextState = isFinished
-                ? { ...currentRoomData, status: 'finished' }
-                : {
-                    ...currentRoomData,
-                    currentRound: nextRoundIdx,
-                    roundPhase: 'selecting',
-                    p1: { ...currentRoomData.p1, choice: null, prediction: null, locked: false },
-                    p2: { ...currentRoomData.p2, choice: null, prediction: null, locked: false }
-                };
-
-            await broadcastRoomState(nextState);
-        };
-
-        // --- 11. END-OF-GAME SUMMARY ---
-        function renderSummaryUI(data) {
-            const p1 = data.p1;
-            const p2 = data.p2;
-
-            let winnerTitle = '';
-            if (p1.score > p2.score) {
-                winnerTitle = `${p1.name} is the Ultimate Mind Reader!`;
-            } else if (p2.score > p1.score) {
-                winnerTitle = `${p2.name} is the Ultimate Mind Reader!`;
-            } else {
-                winnerTitle = `Exact Tie! Shared Brother Braincell!`;
-            }
-
-            const totalPossibleGuesses = TOTAL_ROUNDS * 2;
-            const totalRight = p1.correctPredictions + p2.correctPredictions;
-            const telepathyPct = Math.round((totalRight / totalPossibleGuesses) * 100);
-
-            document.getElementById('summary-winner-title').textContent = winnerTitle;
-            document.getElementById('summary-telepathy-stat').innerHTML = `Brother Telepathy Sync Rate: <span class="text-emerald-400 font-bold">${telepathyPct}%</span> (${totalRight}/${totalPossibleGuesses} right guesses)`;
-
-            document.getElementById('sum-p1-name').textContent = p1.name;
-            document.getElementById('sum-p1-score').textContent = `${p1.score} pts`;
-            document.getElementById('sum-p1-acc').textContent = `${p1.correctPredictions}/${TOTAL_ROUNDS} predicted`;
-
-            document.getElementById('sum-p2-name').textContent = p2.name;
-            document.getElementById('sum-p2-score').textContent = `${p2.score} pts`;
-            document.getElementById('sum-p2-acc').textContent = `${p2.correctPredictions}/${TOTAL_ROUNDS} predicted`;
-
-            const listEl = document.getElementById('summary-rounds-list');
-            listEl.innerHTML = (data.history || []).map(item => `
-                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
-                    <div class="flex items-center justify-between font-bold text-slate-300">
-                        <span>Round ${item.round}: ${item.promptA} vs ${item.promptB}</span>
-                    </div>
-                    <div class="flex flex-wrap gap-3 text-[11px] pt-1">
-                        <span class="${item.p1Correct ? 'text-emerald-400' : 'text-slate-400'}">
-                            <strong>${p1.name}:</strong> Picked ${item.p1Choice}, Guessed ${item.p1Pred} ${item.p1Correct ? '✅' : '❌'}
-                        </span>
-                        <span class="${item.p2Correct ? 'text-emerald-400' : 'text-slate-400'}">
-                            <strong>${p2.name}:</strong> Picked ${item.p2Choice}, Guessed ${item.p2Pred} ${item.p2Correct ? '✅' : '❌'}
-                        </span>
-                    </div>
-                </div>
-            `).join('');
-
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
-            }
-        }
-
-        window.resetAndPlayAgain = async function() {
-            if (!currentRoomData) return;
-
-            if (gameMode === 'local') {
-                currentRoomData.status = 'playing';
-                currentRoomData.currentRound = 0;
-                currentRoomData.roundPhase = 'selecting';
-                currentRoomData.prompts = buildDeck();
-                currentRoomData.history = [];
-                currentRoomData.p1.score = 0;
-                currentRoomData.p1.correctPredictions = 0;
-                currentRoomData.p1.choice = null;
-                currentRoomData.p1.prediction = null;
-                currentRoomData.p1.locked = false;
-                currentRoomData.p2.score = 0;
-                currentRoomData.p2.correctPredictions = 0;
-                currentRoomData.p2.choice = null;
-                currentRoomData.p2.prediction = null;
-                currentRoomData.p2.locked = false;
-                localTurnStep = 'p1';
-                myRole = 'p1';
-                selectedMyChoice = null;
-                selectedPrediction = null;
-                renderSyncedState(currentRoomData);
-                return;
-            }
-
-            if (myRole !== 'p1') {
-                showToast(`Ask ${currentRoomData.p1.name} (Host) to start the rematch!`, "info");
-                return;
-            }
-
-            const resetState = {
-                ...currentRoomData,
-                status: 'playing',
-                currentRound: 0,
-                roundPhase: 'selecting',
-                prompts: buildDeck(customPromptsBuffer),
-                history: [],
-                p1: { ...currentRoomData.p1, score: 0, correctPredictions: 0, choice: null, prediction: null, locked: false },
-                p2: { ...currentRoomData.p2, score: 0, correctPredictions: 0, choice: null, prediction: null, locked: false }
-            };
-
-            await broadcastRoomState(resetState);
-        };
-
-        window.copySummaryReceipt = function() {
-            if (!currentRoomData) return;
-            const p1 = currentRoomData.p1;
-            const p2 = currentRoomData.p2;
-            const text = `🧠 WOULD YOU RATHER — PREDICT YOUR BROTHER\n🏆 ${p1.name}: ${p1.score} pts (${p1.correctPredictions}/8)\n🔥 ${p2.name}: ${p2.score} pts (${p2.correctPredictions}/8)`;
-            const temp = document.createElement('textarea');
-            temp.value = text;
-            temp.style.position = 'fixed';
-            temp.style.left = '-9999px';
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast("Copied final scoreboard to clipboard!", "success");
-            } catch (e) {
-                showToast("Could not copy automatically.", "error");
-            }
-            document.body.removeChild(temp);
-        };
-
-        window.leaveGame = function() {
-            isLeavingRoom = true;
-            cleanupTransports();
-            roomCode = null;
-            myRole = null;
-            currentRoomData = null;
-            selectedMyChoice = null;
-            selectedPrediction = null;
-            initOnlineSyncLayer();
-            switchView('view-home');
-        };
-    </script>
+<body>
+<div id="wrap"><canvas id="c" width="800" height="500"></canvas></div>
+<div id="hud">Mouse / touch / W-S / ↑↓ to move</div>
+
+<div id="ui">
+  <div class="card" id="menu">
+    <h1>NEON PONG</h1>
+    <p class="sub">Online 1v1. No server, no sign-up.</p>
+    <button id="create">CREATE ROOM</button>
+    <div style="opacity:.5;margin:8px 0">or</div>
+    <input id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off">
+    <button id="join" class="pink">JOIN ROOM</button>
+    <div class="msg" id="menuMsg"></div>
+  </div>
+  <div class="card" id="waiting" style="display:none">
+    <h1 style="font-size:40px">YOUR ROOM</h1>
+    <div class="code" id="roomCode">----</div>
+    <p class="sub">Send this code to your brother.<br>The game starts when he joins.</p>
+    <button id="copy">COPY INVITE LINK</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous"></script>
+<script>
+(() => {
+const W = 800, H = 500, PW = 12, PH = 90, BR = 8, WIN = 7;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+
+// ---------- audio ----------
+let ac;
+function beep(f, d = .08, type = 'square', v = .06) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = v;
+    g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  } catch (e) {}
+}
+
+// ---------- networking ----------
+let peer, conn, role = null; // 'host' | 'guest'
+const PREFIX = 'neonpong-bro-';
+const rnd = () => Array.from({length: 4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join('');
+
+function setupConn(c) {
+  conn = c;
+  c.on('open', () => {
+    $('ui').classList.add('hide');
+    if (role === 'host') resetMatch();
+    requestAnimationFrame(loop);
+  });
+  c.on('data', onData);
+  c.on('close', () => { alert('Connection lost.'); location.search = ''; });
+}
+
+$('create').onclick = () => {
+  if (typeof Peer === 'undefined') { $('menuMsg').textContent = 'Network library failed to load. Open the game from its https:// link, not the file preview.'; return; }
+  role = 'host';
+  const code = rnd();
+  peer = new Peer(PREFIX + code);
+  peer.on('open', () => {
+    $('menu').style.display = 'none'; $('waiting').style.display = 'block';
+    $('roomCode').textContent = code;
+    $('copy').onclick = () => {
+      const url = location.origin + location.pathname + '?room=' + code;
+      navigator.clipboard && navigator.clipboard.writeText(url);
+      $('copy').textContent = 'COPIED!';
+    };
+  });
+  peer.on('connection', setupConn);
+  peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); $('create').onclick(); } else $('menuMsg').textContent = 'Error: ' + e.type; });
+};
+
+function joinRoom(code) {
+  if (typeof Peer === 'undefined') { $('menuMsg').textContent = 'Network library failed to load. Open the game from its https:// link, not the file preview.'; return; }
+  role = 'guest';
+  $('menuMsg').textContent = 'Connecting...';
+  peer = new Peer();
+  peer.on('open', () => {
+    const c = peer.connect(PREFIX + code.toUpperCase(), {reliable: false});
+    setupConn(c);
+    setTimeout(() => { if (!c.open) $('menuMsg').textContent = 'Could not find that room.'; }, 7000);
+  });
+  peer.on('error', e => $('menuMsg').textContent = 'Error: ' + e.type);
+}
+$('join').onclick = () => { const v = $('codeIn').value.trim(); if (v.length === 4) joinRoom(v); else $('menuMsg').textContent = 'Enter the 4-letter code.'; };
+const q = new URLSearchParams(location.search).get('room');
+if (q) { $('codeIn').value = q.slice(0, 4); }
+
+// ---------- game state ----------
+let S; // shared state used for rendering
+let ball, lp, rp, score, phase, countdown, speed, events = [], rematchFlags = {};
+let myY = H / 2 - PH / 2, keyDir = 0;
+
+function resetMatch() {
+  score = [0, 0]; lp = H / 2 - PH / 2; rp = lp; serve(Math.random() < .5 ? 1 : -1); rematchFlags = {};
+}
+function serve(dir) {
+  ball = {x: W / 2, y: H / 2, vx: 0, vy: 0, dir};
+  speed = 380; phase = 'count'; countdown = 2.5;
+}
+function launch() {
+  const a = (Math.random() * .6 - .3);
+  ball.vx = Math.cos(a) * speed * ball.dir; ball.vy = Math.sin(a) * speed; phase = 'play';
+}
+
+function step(dt) {
+  // my paddle (host = left)
+  if (keyDir) myY += keyDir * 520 * dt;
+  myY = Math.max(0, Math.min(H - PH, myY));
+  lp = myY;
+
+  if (phase === 'count') {
+    const prev = Math.ceil(countdown);
+    countdown -= dt;
+    if (Math.ceil(countdown) !== prev && countdown > 0) events.push(['tick']);
+    if (countdown <= 0) { launch(); events.push(['go']); }
+    return;
+  }
+  if (phase !== 'play') return;
+
+  ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+  if (ball.y < BR) { ball.y = BR; ball.vy *= -1; events.push(['wall', ball.x, ball.y]); }
+  if (ball.y > H - BR) { ball.y = H - BR; ball.vy *= -1; events.push(['wall', ball.x, ball.y]); }
+
+  // paddles
+  const hitPaddle = (px, py, side) => {
+    const inX = side < 0 ? (ball.x - BR < px + PW && ball.x > px) : (ball.x + BR > px && ball.x < px + PW);
+    if (inX && ball.y > py - BR && ball.y < py + PH + BR && Math.sign(ball.vx) === side) {
+      const rel = (ball.y - (py + PH / 2)) / (PH / 2);
+      speed = Math.min(950, speed * 1.06);
+      const ang = rel * 1.0;
+      ball.vx = -side * Math.cos(ang) * speed; ball.vy = Math.sin(ang) * speed;
+      ball.x = side < 0 ? px + PW + BR : px - BR;
+      events.push(['hit', ball.x, ball.y, side]);
+    }
+  };
+  hitPaddle(24, lp, -1);
+  hitPaddle(W - 24 - PW, rp, 1);
+
+  if (ball.x < -20 || ball.x > W + 20) {
+    const scorer = ball.x < 0 ? 1 : 0;
+    score[scorer]++;
+    events.push(['score', ball.x < 0 ? 0 : W, ball.y, scorer]);
+    if (score[scorer] >= WIN) { phase = 'over'; ball.vx = ball.vy = 0; }
+    else serve(scorer === 0 ? 1 : -1); // loser receives... serve toward the one who lost
+    if (phase !== 'over') ball.dir = scorer === 0 ? 1 : -1;
+  }
+}
+
+function snapshot() {
+  return {b: [ball.x, ball.y], l: lp, r: rp, s: score, p: phase, c: countdown, e: events};
+}
+
+function onData(d) {
+  if (role === 'host') {
+    if (d.y !== undefined) rp = Math.max(0, Math.min(H - PH, d.y));
+    if (d.rematch) { resetMatch(); }
+  } else {
+    S = d;
+    for (const e of d.e) fx(e);
+  }
+}
+
+// ---------- effects ----------
+const parts = [], trail = [];
+let shake = 0, flash = 0;
+function burst(x, y, color, n = 22, sp = 300) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.283, s = Math.random() * sp + 40;
+    parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color});
+  }
+}
+function fx(e) {
+  const [t, x, y, extra] = e;
+  if (t === 'hit') { burst(x, y, extra < 0 ? '#00e5ff' : '#ff2bd6'); shake = 6; beep(extra < 0 ? 520 : 620, .09); }
+  else if (t === 'wall') { burst(x, y, '#ffffff', 8, 150); beep(300, .05, 'triangle'); }
+  else if (t === 'score') { burst(x, y, extra === 0 ? '#00e5ff' : '#ff2bd6', 70, 520); shake = 18; flash = 1; beep(140, .35, 'sawtooth', .09); }
+  else if (t === 'tick') beep(440, .08, 'sine', .08);
+  else if (t === 'go') beep(880, .2, 'sine', .09);
+}
+
+// ---------- input ----------
+function setMouseY(clientY) {
+  const r = cv.getBoundingClientRect();
+  myY = (clientY - r.top) / r.height * H - PH / 2;
+}
+addEventListener('mousemove', e => { setMouseY(e.clientY); });
+addEventListener('touchmove', e => { setMouseY(e.touches[0].clientY); }, {passive: true});
+addEventListener('touchstart', e => { setMouseY(e.touches[0].clientY); }, {passive: true});
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' || e.key === 'w') keyDir = -1;
+  if (e.key === 'ArrowDown' || e.key === 's') keyDir = 1;
+});
+addEventListener('keyup', e => {
+  if (['ArrowUp', 'w', 'ArrowDown', 's'].includes(e.key)) keyDir = 0;
+});
+cv.addEventListener('click', () => {
+  if (S && S.p === 'over') { if (role === 'host') resetMatch(); else conn.send({rematch: 1}); }
+});
+
+// ---------- render ----------
+function glowRect(x, y, w, h, color) {
+  ctx.shadowColor = color; ctx.shadowBlur = 24; ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill(); ctx.shadowBlur = 0;
+}
+function render(dt) {
+  const s = S; if (!s) return;
+  ctx.save();
+  if (shake > 0) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .88; if (shake < .3) shake = 0; }
+  ctx.fillStyle = 'rgba(7,8,24,.35)'; ctx.fillRect(-20, -20, W + 40, H + 40);
+
+  // grid
+  ctx.strokeStyle = '#ffffff08'; ctx.lineWidth = 1;
+  for (let x = 0; x <= W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y <= H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.setLineDash([10, 14]); ctx.strokeStyle = '#ffffff30'; ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
+
+  // score
+  ctx.font = '900 80px system-ui'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#00e5ff55'; ctx.fillText(s.s[0], W / 2 - 90, 90);
+  ctx.fillStyle = '#ff2bd655'; ctx.fillText(s.s[1], W / 2 + 90, 90);
+
+  // trail
+  trail.push([s.b[0], s.b[1]]); if (trail.length > 18) trail.shift();
+  trail.forEach((t, i) => { ctx.fillStyle = `rgba(255,255,255,${i / trail.length * .25})`; ctx.beginPath(); ctx.arc(t[0], t[1], BR * (i / trail.length), 0, 6.283); ctx.fill(); });
+
+  // paddles + ball
+  glowRect(24, s.l, PW, PH, '#00e5ff');
+  glowRect(W - 24 - PW, s.r, PW, PH, '#ff2bd6');
+  if (s.p !== 'over') {
+    ctx.shadowColor = '#fff'; ctx.shadowBlur = 26; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(s.b[0], s.b[1], BR, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+  }
+
+  // particles
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .97; p.vy *= .97; p.life -= dt * 1.6;
+    if (p.life <= 0) { parts.splice(i, 1); continue; }
+    ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 3, 3);
+  }
+  ctx.globalAlpha = 1;
+
+  if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * .18})`; ctx.fillRect(0, 0, W, H); flash -= dt * 3; }
+
+  // overlays
+  ctx.textAlign = 'center';
+  if (s.p === 'count') {
+    ctx.font = '900 120px system-ui'; ctx.fillStyle = '#ffffffcc'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 30;
+    ctx.fillText(Math.max(1, Math.ceil(s.c)), W / 2, H / 2 + 40); ctx.shadowBlur = 0;
+    ctx.font = '700 16px system-ui'; ctx.fillStyle = '#ffffff88';
+    ctx.fillText(role === 'host' ? 'YOU: CYAN (LEFT)' : 'YOU: PINK (RIGHT)', W / 2, H - 24);
+  }
+  if (s.p === 'over') {
+    const hostWon = s.s[0] > s.s[1], iWon = (role === 'host') === hostWon;
+    ctx.fillStyle = '#05060fcc'; ctx.fillRect(0, 0, W, H);
+    ctx.font = '900 72px system-ui'; ctx.fillStyle = iWon ? '#00ff9d' : '#ff4d6d';
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 30; ctx.fillText(iWon ? 'YOU WIN!' : 'YOU LOSE', W / 2, H / 2 - 10); ctx.shadowBlur = 0;
+    ctx.font = '700 22px system-ui'; ctx.fillStyle = '#fff'; ctx.fillText(`${s.s[0]} – ${s.s[1]}   ·   click for rematch`, W / 2, H / 2 + 40);
+  }
+  ctx.restore();
+}
+
+// ---------- main loop ----------
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (role === 'host') {
+    step(dt);
+    const snap = snapshot();
+    S = snap;
+    if (conn && conn.open) conn.send(snap);
+    for (const e of events) fx(e);
+    events = [];
+  } else {
+    if (keyDir) myY += keyDir * 520 * dt;
+    myY = Math.max(0, Math.min(H - PH, myY));
+    if (conn && conn.open) conn.send({y: myY});
+  }
+  render(dt);
+  requestAnimationFrame(loop);
+}
+})();
+</script>
 </body>
 </html>
