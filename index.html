@@ -3,164 +3,559 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Facts Daily — Short Informational Videos</title>
+  <title>AI Facts Studio — Short-Form Informational Videos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #070a12;
+      --surface: #0e1422;
+      --surface-hover: #141c2f;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(56, 189, 248, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #1877f2;
+      --accent-light: #38bdf8;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0d1117;
-      color: #f0f6fc;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(24, 119, 242, 0.22), transparent 55%),
+        radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.08), transparent 45%);
+      color: var(--text);
       line-height: 1.6;
-      padding: 40px 20px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 780px;
+    /* Sticky Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 10, 18, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1020px;
       margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    header {
-      text-align: center;
-      padding: 36px 20px;
-      background: linear-gradient(145deg, #161b22, #111927);
-      border: 1px solid #263042;
-      border-radius: 16px;
-      margin-bottom: 28px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(24, 119, 242, 0.16);
-      color: #58a6ff;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-
-    h1 {
-      font-size: 2.2rem;
-      margin-bottom: 10px;
-    }
-
-    .subtitle {
-      color: #9ba3af;
-      max-width: 540px;
-      margin: 0 auto 22px;
-    }
-
-    .fb-btn {
-      display: inline-block;
-      padding: 12px 24px;
-      border-radius: 10px;
-      background: #1877f2;
-      color: #ffffff;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
       text-decoration: none;
-      font-weight: 700;
-      transition: background 0.2s;
     }
 
-    .fb-btn:hover {
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      box-shadow: 0 0 12px var(--accent-light);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-cta {
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff !important;
+      font-weight: 600 !important;
+    }
+
+    .nav-cta:hover {
       background: #166fe5;
     }
 
-    .grid {
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 76px 0 56px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent-light);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      max-width: 760px;
+      margin: 0 auto 18px;
+      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 580px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1877f2, #0ea5e9);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.98rem;
+      box-shadow: 0 10px 28px -6px rgba(24, 119, 242, 0.55);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -4px rgba(24, 119, 242, 0.7);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      padding: 14px 24px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.98rem;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Stats Strip */
+    .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .card {
-      background: #161b22;
-      border: 1px solid #2b313c;
-      border-radius: 12px;
-      padding: 22px;
-    }
-
-    .card h2 {
-      font-size: 1.15rem;
-      margin-bottom: 8px;
-      color: #58a6ff;
-    }
-
-    .card p {
-      color: #c9d1d9;
-      font-size: 0.95rem;
-    }
-
-    .footer-card {
-      background: #161b22;
-      border: 1px solid #2b313c;
-      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 24px;
+      margin-bottom: 64px;
       text-align: center;
     }
 
-    .footer-card h2 {
-      font-size: 1.2rem;
+    .stat-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Section Headers */
+    .section-head {
+      margin-bottom: 28px;
+    }
+
+    .section-head span {
+      color: var(--accent-light);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .section-head h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+    }
+
+    /* Topic Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+      margin-bottom: 64px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-glow);
+      background: var(--surface-hover);
+    }
+
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(24, 119, 242, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-light);
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
       margin-bottom: 8px;
     }
 
-    .footer-card p {
-      color: #9ba3af;
-      font-size: 0.95rem;
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Featured Reels Showcase */
+    .reel-card {
+      background: linear-gradient(165deg, #111827, #0b101d);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .reel-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-light);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 4px 10px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .reel-link {
+      color: var(--accent-light);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reel-link:hover {
+      text-decoration: underline;
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 64px;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+    }
+
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: '+';
+      color: var(--accent-light);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    details[open] summary::after {
+      content: '−';
+    }
+
+    details p {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* CTA Banner */
+    .cta-box {
+      background: linear-gradient(135deg, rgba(24, 119, 242, 0.16), rgba(14, 165, 233, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 20px;
+      padding: 42px 24px;
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .cta-box h2 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .cta-box p {
+      color: var(--muted);
+      max-width: 500px;
+      margin: 0 auto 24px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links a:not(.nav-cta) {
+        display: none;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <span class="badge">AI-Powered Fact Videos</span>
-      <h1>[Factverse]</h1>
-      <p class="subtitle">
-        Mind-blowing science, history, space, and tech facts brought to life in
-        short, visual AI videos on Facebook.
-      </p>
-      <a class="fb-btn" href="https://www.facebook.com/share/1Ugry8DNJT/?mibextid=wwXIfr" target="_blank">
-        Follow on Facebook
+
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        <span>[Your Page Name]</span>
       </a>
-    </header>
-
-    <section class="grid">
-      <div class="card">
-        <h2>Space & Science</h2>
-        <p>
-          Visualizing deep-space mysteries, physics phenomena, and wild nature
-          facts in under 60 seconds.
-        </p>
+      <div class="nav-links">
+        <a href="#topics">Topics</a>
+        <a href="#featured">Featured Reels</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://www.facebook.com" target="_blank" class="nav-cta">Follow Page</a>
       </div>
+    </div>
+  </nav>
 
-      <div class="card">
-        <h2>Hidden History</h2>
-        <p>
-          Forgotten events, ancient civilizations, and real stories recreated
-          with AI visuals.
-        </p>
-      </div>
-
-      <div class="card">
-        <h2>Future & Tech</h2>
-        <p>
-          How artificial intelligence, robotics, and modern breakthroughs are
-          changing the world.
-        </p>
-      </div>
-    </section>
-
-    <section class="footer-card">
-      <h2>Got a Fact Idea or Promo Inquiry?</h2>
+  <main class="container">
+    <section class="hero">
+      <div class="pill">● New AI Fact Videos Weekly on Facebook</div>
+      <h1>Complex Facts Turned Into Cinematic AI Videos.</h1>
       <p>
-        Message the page directly on Facebook or reach out at
-        <strong>Factverse@email.com</strong>.
+        We break down mind-bending science, hidden history, and future tech into
+        fast, visual 60-second stories built to hook your curiosity.
       </p>
+      <div class="hero-actions">
+        <a href="https://www.facebook.com/share/1FVuQLS37M/?mibextid=wwXIfr" target="_blank" class="btn-primary">
+          Watch on Facebook &rarr;
+        </a>
+        <a href="#featured" class="btn-secondary">Explore Top Reels</a>
+      </div>
     </section>
-  </div>
+
+    <section class="stats">
+      <div>
+        <div class="stat-num">60 Sec</div>
+        <div class="stat-label">Fast, High-Retention Stories</div>
+      </div>
+      <div>
+        <div class="stat-num">100% Visual</div>
+        <div class="stat-label">Custom AI Scenes & Voiceovers</div>
+      </div>
+      <div>
+        <div class="stat-num">Fact-Checked</div>
+        <div class="stat-label">Researched Before Every Script</div>
+      </div>
+    </section>
+
+    <section id="topics">
+      <div class="section-head">
+        <span>Content Pillars</span>
+        <h2>What We Cover</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="icon-box">01</div>
+          <h3>Space & Astrophysics</h3>
+          <p>Black holes, rogue planets, and cosmic events visualized at cinematic scale so anyone can grasp them.</p>
+        </div>
+        <div class="card">
+          <div class="icon-box">02</div>
+          <h3>Untold History</h3>
+          <p>Forgotten civilizations, bizarre historical coincidences, and turning points brought back to life.</p>
+        </div>
+        <div class="card">
+          <div class="icon-box">03</div>
+          <h3>AI & Future Tech</h3>
+          <p>How artificial intelligence, robotics, and frontier breakthroughs are reshaping everyday life.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="featured">
+      <div class="section-head">
+        <span>Highlights</span>
+        <h2>Featured Facebook Reels</h2>
+      </div>
+      <div class="grid-3">
+        <div class="reel-card">
+          <div>
+            <span class="reel-tag">SPACE</span>
+            <h3 style="margin-top: 12px; margin-bottom: 8px;">What Happens Inside a Black Hole?</h3>
+            <p style="color: var(--muted); font-size: 0.92rem;">A visual breakdown of time dilation and spaghettification in 45 seconds.</p>
+          </div>
+          <a href="https://www.facebook.com/share/1FVuQLS37M/?mibextid=wwXIfr" target="_blank" class="reel-link">Watch on Facebook &rarr;</a>
+        </div>
+
+        <div class="reel-card">
+          <div>
+            <span class="reel-tag">HISTORY</span>
+            <h3 style="margin-top: 12px; margin-bottom: 8px;">The Library That Vanished Overnight</h3>
+            <p style="color: var(--muted); font-size: 0.92rem;">Reconstructing the lost knowledge of the ancient world with AI cinematography.</p>
+          </div>
+          <a href="https://www.facebook.com/share/1FVuQLS37M/?mibextid=wwXIfr" target="_blank" class="reel-link">Watch on Facebook &rarr;</a>
+        </div>
+
+        <div class="reel-card">
+          <div>
+            <span class="reel-tag">SCIENCE</span>
+            <h3 style="margin-top: 12px; margin-bottom: 8px;">Animals With Real Superpowers</h3>
+            <p style="color: var(--muted); font-size: 0.92rem;">Three deep-sea creatures that survive impossible pressure and darkness.</p>
+          </div>
+          <a href="https://www.facebook.com/share/1Ugry8DNJT/?mibextid=wwXIfr" target="_blank" class="reel-link">Watch on Facebook &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="section-head">
+        <span>Info</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>Are the facts in your videos real?</summary>
+          <p>Yes—while we use AI tools to generate visuals, animations, and voiceovers, every script is researched and fact-checked first.</p>
+        </details>
+        <details>
+          <summary>Can I suggest a topic for an upcoming video?</summary>
+          <p>Definitely. Send a direct message to our Facebook page with your fact idea and we may feature it in a future Reel.</p>
+        </details>
+        <details>
+          <summary>Do you accept brand sponsorships or collaborations?</summary>
+          <p>Yes. Reach out via Facebook Messenger or email for shoutouts, sponsored Reels, or AI video creation inquiries.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta-box">
+      <h2>Never Miss a New Video</h2>
+      <p>Follow the Facebook page for weekly AI fact Reels, or message us for collaborations and topic requests.</p>
+      <a href="https://www.facebook.com/share/1Ugry8DNJT/?mibextid=wwXIfr" target="_blank" class="btn-primary">Follow on Facebook</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 [Factverse]. Built for curious minds.</p>
+    </div>
+  </footer>
+
 </body>
 </html>
