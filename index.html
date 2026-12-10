@@ -1,562 +1,1502 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Facts Studio — Short-Form Informational Videos</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #070a12;
-      --surface: #0e1422;
-      --surface-hover: #141c2f;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-glow: rgba(56, 189, 248, 0.35);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #1877f2;
-      --accent-light: #38bdf8;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Would You Rather — Predict Your Brother</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 50% -10%, rgba(24, 119, 242, 0.22), transparent 55%),
-        radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.08), transparent 45%);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Sticky Navbar */
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(7, 10, 18, 0.78);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-inner {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-light));
-      box-shadow: 0 0 12px var(--accent-light);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-    }
-
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover {
-      color: var(--text);
-    }
-
-    .nav-cta {
-      padding: 8px 16px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff !important;
-      font-weight: 600 !important;
-    }
-
-    .nav-cta:hover {
-      background: #166fe5;
-    }
-
-    .container {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* Hero */
-    .hero {
-      text-align: center;
-      padding: 76px 0 56px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      color: var(--accent-light);
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 22px;
-    }
-
-    h1 {
-      font-size: clamp(2.1rem, 5vw, 3.4rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      max-width: 760px;
-      margin: 0 auto 18px;
-      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 1.08rem;
-      max-width: 580px;
-      margin: 0 auto 32px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 14px;
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 26px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #1877f2, #0ea5e9);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.98rem;
-      box-shadow: 0 10px 28px -6px rgba(24, 119, 242, 0.55);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 32px -4px rgba(24, 119, 242, 0.7);
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      padding: 14px 24px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.98rem;
-      transition: background 0.2s, border-color 0.2s;
-    }
-
-    .btn-secondary:hover {
-      background: var(--surface-hover);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    /* Stats Strip */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      margin-bottom: 64px;
-      text-align: center;
-    }
-
-    .stat-num {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.02em;
-    }
-
-    .stat-label {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Section Headers */
-    .section-head {
-      margin-bottom: 28px;
-    }
-
-    .section-head span {
-      color: var(--accent-light);
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .section-head h2 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-top: 4px;
-    }
-
-    /* Topic Cards */
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 18px;
-      margin-bottom: 64px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 26px;
-      transition: transform 0.2s, border-color 0.2s, background 0.2s;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--border-glow);
-      background: var(--surface-hover);
-    }
-
-    .icon-box {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: rgba(24, 119, 242, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent-light);
-      font-weight: 800;
-      margin-bottom: 16px;
-    }
-
-    .card h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-
-    /* Featured Reels Showcase */
-    .reel-card {
-      background: linear-gradient(165deg, #111827, #0b101d);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
-    }
-
-    .reel-tag {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--accent-light);
-      background: rgba(56, 189, 248, 0.1);
-      padding: 4px 10px;
-      border-radius: 6px;
-      align-self: flex-start;
-    }
-
-    .reel-link {
-      color: var(--accent-light);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .reel-link:hover {
-      text-decoration: underline;
-    }
-
-    /* FAQ */
-    .faq-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 64px;
-    }
-
-    details {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 22px;
-    }
-
-    summary {
-      font-weight: 600;
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    summary::-webkit-details-marker {
-      display: none;
-    }
-
-    summary::after {
-      content: '+';
-      color: var(--accent-light);
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    details[open] summary::after {
-      content: '−';
-    }
-
-    details p {
-      margin-top: 12px;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-
-    /* CTA Banner */
-    .cta-box {
-      background: linear-gradient(135deg, rgba(24, 119, 242, 0.16), rgba(14, 165, 233, 0.08));
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 20px;
-      padding: 42px 24px;
-      text-align: center;
-      margin-bottom: 48px;
-    }
-
-    .cta-box h2 {
-      font-size: 1.7rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .cta-box p {
-      color: var(--muted);
-      max-width: 500px;
-      margin: 0 auto 24px;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0 40px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    @media (max-width: 640px) {
-      .nav-links a:not(.nav-cta) {
-        display: none;
-      }
-      .stats {
-        grid-template-columns: 1fr;
-        gap: 18px;
-      }
-    }
-  </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090D16;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 35%),
+                radial-gradient(circle at 85% 85%, rgba(249, 115, 22, 0.08), transparent 35%);
+            color: #F8FAFC;
+            min-height: 100vh;
+        }
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.8);
+        }
+        .option-a-card {
+            background: linear-gradient(145deg, rgba(14, 165, 233, 0.14), rgba(2, 132, 199, 0.06));
+            border: 2px solid rgba(56, 189, 248, 0.35);
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-a-card:hover {
+            border-color: #38BDF8;
+            transform: translateY(-2px);
+        }
+        .option-a-selected {
+            background: linear-gradient(145deg, #0284C7, #0369A1) !important;
+            border-color: #7DD3FC !important;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+            transform: scale(1.01);
+        }
+        .option-b-card {
+            background: linear-gradient(145deg, rgba(249, 115, 22, 0.14), rgba(234, 88, 12, 0.06));
+            border: 2px solid rgba(251, 146, 60, 0.35);
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-b-card:hover {
+            border-color: #FB923C;
+            transform: translateY(-2px);
+        }
+        .option-b-selected {
+            background: linear-gradient(145deg, #EA580C, #C2410C) !important;
+            border-color: #FDBA74 !important;
+            box-shadow: 0 0 24px rgba(249, 115, 22, 0.45);
+            transform: scale(1.01);
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter {
+            animation: slideUpFade 0.35s ease-out forwards;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+        .animate-pulse-slow {
+            animation: pulseGlow 2s infinite;
+        }
+    </style>
 </head>
-<body>
+<body class="flex flex-col justify-between selection:bg-sky-500 selection:text-white">
 
-  <nav>
-    <div class="nav-inner">
-      <a href="#" class="brand">
-        <span class="brand-dot"></span>
-        <span>[Factverse]</span>
-      </a>
-      <div class="nav-links">
-        <a href="#topics">Topics</a>
-        <a href="#featured">Featured Reels</a>
-        <a href="#faq">FAQ</a>
-        <a href="
-          " target="_blank" class="nav-cta">Follow Page</a>
-      </div>
-    </div>
-  </nav>
+    <!-- Toast Notification Container (Never uses alert()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
 
-  <main class="container">
-    <section class="hero">
-      <div class="pill">● New AI Fact Videos Weekly on Facebook</div>
-      <h1>Complex Facts Turned Into Cinematic AI Videos.</h1>
-      <p>
-        We break down mind-bending science, hidden history, and future tech into
-        fast, visual 60-second stories built to hook your curiosity.
-      </p>
-      <div class="hero-actions">
-        <a href="https://www.facebook.com/share/1FVuQLS37M/?mibextid=wwXIfr" target="_blank" class="btn-primary">
-          Watch on Facebook &rarr;
-        </a>
-        <a href="#featured" class="btn-secondary">Explore Top Reels</a>
-      </div>
-    </section>
+    <!-- Top Header Bar -->
+    <header class="w-full border-b border-slate-800/90 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-orange-500 flex items-center justify-center font-display font-bold text-white text-lg shadow-lg">
+                    🧠
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-base sm:text-lg leading-none tracking-tight text-white">
+                        Predict Your Brother
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium mt-0.5">Would You Rather • 1v1 Telepathy Duel</p>
+                </div>
+            </div>
 
-    <section class="stats">
-      <div>
-        <div class="stat-num">60 Sec</div>
-        <div class="stat-label">Fast, High-Retention Stories</div>
-      </div>
-      <div>
-        <div class="stat-num">100% Visual</div>
-        <div class="stat-label">Custom AI Scenes & Voiceovers</div>
-      </div>
-      <div>
-        <div class="stat-num">Fact-Checked</div>
-        <div class="stat-label">Researched Before Every Script</div>
-      </div>
-    </section>
-
-    <section id="topics">
-      <div class="section-head">
-        <span>Content Pillars</span>
-        <h2>What We Cover</h2>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <div class="icon-box">01</div>
-          <h3>Space & Astrophysics</h3>
-          <p>Black holes, rogue planets, and cosmic events visualized at cinematic scale so anyone can grasp them.</p>
+            <!-- Live Connection / Room Pill -->
+            <div class="flex items-center gap-2">
+                <span id="connection-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                    <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="connection-text">Connecting...</span>
+                </span>
+                <button id="leave-room-btn" onclick="leaveGame()" class="hidden text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-400 border border-slate-700 transition cursor-pointer">
+                    Exit
+                </button>
+            </div>
         </div>
-        <div class="card">
-          <div class="icon-box">02</div>
-          <h3>Untold History</h3>
-          <p>Forgotten civilizations, bizarre historical coincidences, and turning points brought back to life.</p>
-        </div>
-        <div class="card">
-          <div class="icon-box">03</div>
-          <h3>AI & Future Tech</h3>
-          <p>How artificial intelligence, robotics, and frontier breakthroughs are reshaping everyday life.</p>
-        </div>
-      </div>
-    </section>
+    </header>
 
-    <section id="featured">
-      <div class="section-head">
-        <span>Highlights</span>
-        <h2>Featured Facebook Reels</h2>
-      </div>
-      <div class="grid-3">
-        <div class="reel-card">
-          <div>
-            <span class="reel-tag">SPACE</span>
-            <h3 style="margin-top: 12px; margin-bottom: 8px;">What Happens Inside a Black Hole?</h3>
-            <p style="color: var(--muted); font-size: 0.92rem;">A visual breakdown of time dilation and spaghettification in 45 seconds.</p>
-          </div>
-          <a href="https://www.facebook.com/share/1FVuQLS37M/?mibextid=wwXIfr" target="_blank" class="reel-link">Watch on Facebook &rarr;</a>
-        </div>
+    <!-- Main Content Container -->
+    <main class="max-w-3xl w-full mx-auto px-4 py-6 sm:py-8 flex-1 flex flex-col justify-center">
 
-        <div class="reel-card">
-          <div>
-            <span class="reel-tag">HISTORY</span>
-            <h3 style="margin-top: 12px; margin-bottom: 8px;">The Library That Vanished Overnight</h3>
-            <p style="color: var(--muted); font-size: 0.92rem;">Reconstructing the lost knowledge of the ancient world with AI cinematography.</p>
-          </div>
-          <a href="https://www.facebook.com/share/1FVuQLS37M/?mibextid=wwXIfr" target="_blank" class="reel-link">Watch on Facebook &rarr;</a>
-        </div>
+        <!-- ========================================================= -->
+        <!-- VIEW 1: HOME / CREATE OR JOIN ROOM                        -->
+        <!-- ========================================================= -->
+        <section id="view-home" class="animate-enter space-y-6">
+            <div class="text-center space-y-2 mb-6">
+                <span class="inline-block text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                    2-Player Online & Pass-and-Play
+                </span>
+                <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
+                    How well do you actually know your brother?
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+                    Pick what <span class="text-sky-400 font-semibold">you</span> would do, then predict what <span class="text-orange-400 font-semibold">he</span> will pick across 8 chaotic dilemmas.
+                </p>
+            </div>
 
-        <div class="reel-card">
-          <div>
-            <span class="reel-tag">SCIENCE</span>
-            <h3 style="margin-top: 12px; margin-bottom: 8px;">Animals With Real Superpowers</h3>
-            <p style="color: var(--muted); font-size: 0.92rem;">Three deep-sea creatures that survive impossible pressure and darkness.</p>
-          </div>
-          <a href="https://www.facebook.com/share/1Ugry8DNJT/?mibextid=wwXIfr" target="_blank" class="reel-link">Watch on Facebook &rarr;</a>
-        </div>
-      </div>
-    </section>
+            <!-- Mode Selector Toggle -->
+            <div class="glass-card rounded-2xl p-2 flex gap-2 max-w-md mx-auto">
+                <button id="mode-online-btn" onclick="setGameMode('online')" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-sky-500 text-slate-950 shadow-md transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-wifi"></i> Online Room (2 Phones)
+                </button>
+                <button id="mode-local-btn" onclick="setGameMode('local')" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-mobile-screen"></i> Pass & Play (1 Screen)
+                </button>
+            </div>
 
-    <section id="faq">
-      <div class="section-head">
-        <span>Info</span>
-        <h2>Frequently Asked Questions</h2>
-      </div>
-      <div class="faq-list">
-        <details>
-          <summary>Are the facts in your videos real?</summary>
-          <p>Yes—while we use AI tools to generate visuals, animations, and voiceovers, every script is researched and fact-checked first.</p>
-        </details>
-        <details>
-          <summary>Can I suggest a topic for an upcoming video?</summary>
-          <p>Definitely. Send a direct message to our Facebook page with your fact idea and we may feature it in a future Reel.</p>
-        </details>
-        <details>
-          <summary>Do you accept brand sponsorships or collaborations?</summary>
-          <p>Yes. Reach out via Facebook Messenger or email for shoutouts, sponsored Reels, or AI video creation inquiries.</p>
-        </details>
-      </div>
-    </section>
+            <!-- ONLINE MULTIPLAYER SETUP CARD -->
+            <div id="online-setup-card" class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div>
+                    <label for="player-nickname" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                        Your Nickname
+                    </label>
+                    <input 
+                        type="text" 
+                        id="player-nickname" 
+                        maxlength="16"
+                        placeholder="e.g., Big Bro, Player 1, Chaos King..." 
+                        class="w-full px-4 py-3.5 bg-slate-950/90 border border-slate-700 rounded-2xl text-white font-semibold text-base focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30"
+                    >
+                </div>
 
-    <section class="cta-box">
-      <h2>Never Miss a New Video</h2>
-      <p>Follow the Facebook page for weekly AI fact Reels, or message us for collaborations and topic requests.</p>
-      <a href="https://www.facebook.com/share/1Ugry8DNJT/?mibextid=wwXIfr" target="_blank" class="btn-primary">Follow on Facebook</a>
-    </section>
-  </main>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <!-- Create Room -->
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-lg mb-3">
+                                <i class="fa-solid fa-plus"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white">Create a Room</h3>
+                            <p class="text-xs text-slate-400 mt-1">Generate a 4-letter code and send it to your brother.</p>
+                        </div>
+                        <button onclick="createOnlineRoom()" id="create-room-btn" class="w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 transition cursor-pointer">
+                            Create Room
+                        </button>
+                    </div>
 
-  <footer>
-    <div class="container">
-      <p>&copy; 2026 [Factverse]. Built for curious minds.</p>
-    </div>
-  </footer>
+                    <!-- Join Room -->
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center text-lg mb-3">
+                                <i class="fa-solid fa-right-to-bracket"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white">Join a Room</h3>
+                            <p class="text-xs text-slate-400 mt-1">Enter the 4-letter room code your brother created.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <input 
+                                type="text" 
+                                id="join-code-input" 
+                                maxlength="4"
+                                placeholder="ABCD" 
+                                class="w-24 px-3 py-3 bg-slate-950 border border-slate-700 rounded-xl text-center font-display font-bold text-lg uppercase tracking-widest text-white focus:outline-none focus:border-orange-500"
+                            >
+                            <button onclick="joinOnlineRoom()" id="join-room-btn" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-orange-500/20 transition cursor-pointer">
+                                Join
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
+            <!-- PASS & PLAY (SOLO / 1 SCREEN) SETUP CARD -->
+            <div id="local-setup-card" class="hidden glass-card rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+                <div class="flex items-center gap-3 pb-2 border-b border-slate-800">
+                    <span class="text-2xl">📱</span>
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-white">Pass & Play Mode</h3>
+                        <p class="text-xs text-slate-400">Play on one device! Player 1 locks in secretly, then hands the phone to Player 2.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-sky-400 mb-1.5">Player 1 Name</label>
+                        <input type="text" id="local-p1-name" value="Brother 1" maxlength="16" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-orange-400 mb-1.5">Player 2 Name</label>
+                        <input type="text" id="local-p2-name" value="Brother 2" maxlength="16" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold focus:outline-none focus:border-orange-500">
+                    </div>
+                </div>
+                <button onclick="startLocalGame()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-orange-500 hover:opacity-95 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer">
+                    Start 8-Round Duel 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: ONLINE LOBBY & CUSTOM PROMPT BUILDER              -->
+        <!-- ========================================================= -->
+        <section id="view-lobby" class="hidden animate-enter space-y-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-slate-400">Room Code</span>
+                    <div class="mt-2 flex items-center justify-center gap-3">
+                        <div id="lobby-room-code" class="font-display text-4xl sm:text-5xl font-bold tracking-[0.25em] text-white bg-slate-950 px-6 py-3 rounded-2xl border-2 border-sky-500/50 shadow-inner">
+                            ----
+                        </div>
+                        <button onclick="copyRoomCode()" class="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 transition cursor-pointer" title="Copy Room Code">
+                            <i class="fa-regular fa-copy text-xl"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2">Share this 4-letter code with your brother to connect!</p>
+                </div>
+
+                <!-- Connected Players Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                    <!-- Player 1 Slot -->
+                    <div class="bg-slate-900/90 border-2 border-sky-500/40 rounded-2xl p-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center font-display font-bold text-lg">
+                                P1
+                            </div>
+                            <div>
+                                <div id="lobby-p1-name" class="font-bold text-white text-base">Waiting...</div>
+                                <div class="text-xs text-sky-400 font-semibold">Room Host</div>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                            Ready
+                        </span>
+                    </div>
+
+                    <!-- Player 2 Slot -->
+                    <div id="lobby-p2-card" class="bg-slate-900/90 border-2 border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center font-display font-bold text-lg">
+                                P2
+                            </div>
+                            <div>
+                                <div id="lobby-p2-name" class="font-bold text-slate-400 text-base">Waiting for brother...</div>
+                                <div id="lobby-p2-sub" class="text-xs text-slate-500 font-semibold animate-pulse-slow">Share code above</div>
+                            </div>
+                        </div>
+                        <span id="lobby-p2-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400">
+                            Empty
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Optional Custom Dilemma Adder (Host Only) -->
+                <div id="host-custom-prompt-box" class="hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-4 text-left space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">
+                            ✨ Optional: Inject a Custom Dilemma into the Deck
+                        </span>
+                        <span id="custom-count-badge" class="text-xs font-bold text-slate-400">0 custom added</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="custom-opt-a" maxlength="70" placeholder="Option A (e.g., Fight 10 angry geese)" class="px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-sky-500">
+                        <input type="text" id="custom-opt-b" maxlength="70" placeholder="Option B (e.g., Swim in ice water)" class="px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-orange-500">
+                    </div>
+                    <button onclick="addCustomPromptToRoom()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 transition cursor-pointer">
+                        + Add Custom Question
+                    </button>
+                </div>
+
+                <!-- Start Button -->
+                <div id="lobby-action-area" class="pt-2">
+                    <button id="start-online-game-btn" onclick="startOnlineGame()" disabled class="w-full py-4 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-base transition cursor-not-allowed">
+                        Waiting for Player 2 to Join...
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: ACTIVE GAMEPLAY (DUAL CHOICE + REVEAL)            -->
+        <!-- ========================================================= -->
+        <section id="view-game" class="hidden animate-enter space-y-5">
+            
+            <!-- Top Scoreboard & Round Progress -->
+            <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2">
+                <!-- P1 Score -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center font-display font-bold text-sky-400 text-sm">
+                        P1
+                    </div>
+                    <div>
+                        <div id="game-p1-name" class="text-xs font-bold text-slate-300 truncate max-w-[90px] sm:max-w-[130px]">Player 1</div>
+                        <div id="game-p1-score" class="font-display font-bold text-lg text-white leading-none">0 pts</div>
+                    </div>
+                </div>
+
+                <!-- Round Counter Pill -->
+                <div class="text-center">
+                    <span id="round-indicator" class="inline-block px-3 py-1 rounded-full bg-slate-800 border border-slate-700 font-display font-bold text-xs sm:text-sm text-amber-400">
+                        Round 1 / 8
+                    </span>
+                    <div id="pass-device-banner" class="hidden text-[11px] font-extrabold text-emerald-400 mt-1 uppercase tracking-wider">
+                        Pass & Play Turn
+                    </div>
+                </div>
+
+                <!-- P2 Score -->
+                <div class="flex items-center gap-2.5 text-right">
+                    <div>
+                        <div id="game-p2-name" class="text-xs font-bold text-slate-300 truncate max-w-[90px] sm:max-w-[130px]">Player 2</div>
+                        <div id="game-p2-score" class="font-display font-bold text-lg text-white leading-none">0 pts</div>
+                    </div>
+                    <div class="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center font-display font-bold text-orange-400 text-sm">
+                        P2
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASS & PLAY PRIVACY SCREEN (Between P1 and P2 on single screen) -->
+            <div id="local-handoff-screen" class="hidden glass-card rounded-3xl p-8 text-center space-y-5 my-4">
+                <div class="text-5xl">🙈</div>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">
+                    Hand the screen to <span id="handoff-target-name" class="text-orange-400">Player 2</span>!
+                </h3>
+                <p class="text-slate-400 text-sm max-w-md mx-auto">
+                    Player 1's choices are hidden. No peeking! Tap below when Player 2 is ready to pick.
+                </p>
+                <button onclick="revealLocalP2Turn()" class="px-8 py-4 rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer">
+                    I'm Ready — Show Dilemma 👀
+                </button>
+            </div>
+
+            <!-- STEP 1: DUAL SELECTION INTERFACE -->
+            <div id="step-selection" class="space-y-5">
+                
+                <!-- Dilemma Prompt Banner -->
+                <div class="glass-card rounded-3xl p-5 sm:p-6 text-center border-slate-700">
+                    <div class="flex items-center justify-center gap-2 mb-2">
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-slate-400">Would You Rather...</span>
+                        <span id="live-opponent-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                            ⏳ Brother thinking...
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                        <div class="bg-sky-950/50 border border-sky-500/30 rounded-2xl p-4 flex items-center justify-center min-h-[82px]">
+                            <p id="prompt-text-a" class="font-display font-bold text-base sm:text-lg text-sky-200 leading-snug">
+                                Option A
+                            </p>
+                        </div>
+                        <div class="bg-orange-950/50 border border-orange-500/30 rounded-2xl p-4 flex items-center justify-center min-h-[82px]">
+                            <p id="prompt-text-b" class="font-display font-bold text-base sm:text-lg text-orange-200 leading-snug">
+                                Option B
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Choice 1: What YOU Would Pick -->
+                <div class="glass-card rounded-3xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-white text-slate-950 text-xs font-black flex items-center justify-center">1</span>
+                            <span id="my-choice-label">What YOU would pick:</span>
+                        </h3>
+                        <span id="my-choice-badge" class="text-xs font-bold text-slate-500">Required</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="selectMyChoice('A')" id="btn-my-A" class="option-a-card rounded-2xl p-4 text-left cursor-pointer">
+                            <div class="text-xs font-black uppercase tracking-wider text-sky-300 mb-1">Option A</div>
+                            <div id="card-my-A-text" class="text-xs sm:text-sm font-semibold text-white line-clamp-2">...</div>
+                        </button>
+                        <button onclick="selectMyChoice('B')" id="btn-my-B" class="option-b-card rounded-2xl p-4 text-left cursor-pointer">
+                            <div class="text-xs font-black uppercase tracking-wider text-orange-300 mb-1">Option B</div>
+                            <div id="card-my-B-text" class="text-xs sm:text-sm font-semibold text-white line-clamp-2">...</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Choice 2: What You PREDICT Your Brother Picked -->
+                <div class="glass-card rounded-3xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 text-xs font-black flex items-center justify-center">2</span>
+                            <span id="pred-choice-label">What you PREDICT your brother picked:</span>
+                        </h3>
+                        <span id="pred-choice-badge" class="text-xs font-bold text-slate-500">Required</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="selectPrediction('A')" id="btn-pred-A" class="option-a-card rounded-2xl p-4 text-left cursor-pointer">
+                            <div class="text-xs font-black uppercase tracking-wider text-sky-300 mb-1">He'll pick A</div>
+                            <div id="card-pred-A-text" class="text-xs sm:text-sm font-semibold text-white line-clamp-2">...</div>
+                        </button>
+                        <button onclick="selectPrediction('B')" id="btn-pred-B" class="option-b-card rounded-2xl p-4 text-left cursor-pointer">
+                            <div class="text-xs font-black uppercase tracking-wider text-orange-300 mb-1">He'll pick B</div>
+                            <div id="card-pred-B-text" class="text-xs sm:text-sm font-semibold text-white line-clamp-2">...</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lock In Action Button -->
+                <button 
+                    id="lock-in-btn" 
+                    onclick="submitRoundChoices()" 
+                    disabled
+                    class="w-full py-4 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-base transition cursor-not-allowed"
+                >
+                    Select Both Choices to Lock In 🔒
+                </button>
+            </div>
+
+            <!-- STEP 2: ROUND REVEAL & TELEPATHY SCORE -->
+            <div id="step-reveal" class="hidden animate-enter space-y-5">
+                <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6 border-slate-700">
+                    
+                    <!-- Dynamic Reaction Badge -->
+                    <div>
+                        <span id="reveal-vibe-badge" class="inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                            MIND READER 🧠
+                        </span>
+                        <h3 id="reveal-headline" class="font-display text-2xl sm:text-3xl font-bold text-white mt-2">
+                            Round Results!
+                        </h3>
+                    </div>
+
+                    <!-- Side-by-Side Comparison Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                        <!-- Player 1 Reveal Card -->
+                        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                                <span id="rev-p1-name" class="font-display font-bold text-sky-400 text-base">Player 1</span>
+                                <span id="rev-p1-pts" class="font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-white">+0 pts</span>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase font-bold text-slate-400">Actually Picked:</div>
+                                <div id="rev-p1-actual" class="text-sm font-bold text-white mt-0.5">Option A</div>
+                            </div>
+                            <div class="pt-1">
+                                <div class="text-[11px] uppercase font-bold text-slate-400">Predicted Brother Would Pick:</div>
+                                <div id="rev-p1-pred" class="text-sm font-bold mt-0.5 flex items-center gap-1.5">
+                                    Option B
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Player 2 Reveal Card -->
+                        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                                <span id="rev-p2-name" class="font-display font-bold text-orange-400 text-base">Player 2</span>
+                                <span id="rev-p2-pts" class="font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-white">+0 pts</span>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase font-bold text-slate-400">Actually Picked:</div>
+                                <div id="rev-p2-actual" class="text-sm font-bold text-white mt-0.5">Option A</div>
+                            </div>
+                            <div class="pt-1">
+                                <div class="text-[11px] uppercase font-bold text-slate-400">Predicted Brother Would Pick:</div>
+                                <div id="rev-p2-pred" class="text-sm font-bold mt-0.5 flex items-center gap-1.5">
+                                    Option A
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Next Round Button -->
+                    <div class="pt-2">
+                        <button id="next-round-btn" onclick="advanceToNextRound()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-emerald-400 hover:opacity-95 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer">
+                            Next Round ➡️
+                        </button>
+                        <p id="waiting-host-next-msg" class="hidden text-xs text-slate-400 font-semibold animate-pulse-slow">
+                            Waiting for host to advance to the next round...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: END-OF-GAME SUMMARY & LEADERBOARD                 -->
+        <!-- ========================================================= -->
+        <section id="view-summary" class="hidden animate-enter space-y-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6 shadow-2xl">
+                <div class="inline-block px-4 py-1.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-black uppercase tracking-widest">
+                    🏆 Final Telepathy Verdict
+                </div>
+
+                <div>
+                    <div class="text-5xl mb-2">👑</div>
+                    <h2 id="summary-winner-title" class="font-display text-3xl sm:text-4xl font-bold text-white">
+                        Player 1 is the Ultimate Mind Reader!
+                    </h2>
+                    <p id="summary-telepathy-stat" class="text-slate-400 text-sm sm:text-base mt-2 font-medium">
+                        Brother Telepathy Sync Rate: <span class="text-emerald-400 font-bold">75%</span>
+                    </p>
+                </div>
+
+                <!-- Final Score Cards -->
+                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                    <div class="bg-slate-900 border-2 border-sky-500/40 rounded-2xl p-4">
+                        <div id="sum-p1-name" class="text-xs font-bold uppercase text-sky-400">Player 1</div>
+                        <div id="sum-p1-score" class="font-display text-3xl font-bold text-white mt-1">0</div>
+                        <div id="sum-p1-acc" class="text-xs text-slate-400 mt-1">0/8 predicted</div>
+                    </div>
+                    <div class="bg-slate-900 border-2 border-orange-500/40 rounded-2xl p-4">
+                        <div id="sum-p2-name" class="text-xs font-bold uppercase text-orange-400">Player 2</div>
+                        <div id="sum-p2-score" class="font-display text-3xl font-bold text-white mt-1">0</div>
+                        <div id="sum-p2-acc" class="text-xs text-slate-400 mt-1">0/8 predicted</div>
+                    </div>
+                </div>
+
+                <!-- Round-by-Round Breakdown -->
+                <div class="text-left space-y-2.5 pt-2">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Round-by-Round Breakdown</h4>
+                    <div id="summary-rounds-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button id="play-again-btn" onclick="resetAndPlayAgain()" class="flex-1 py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer">
+                        🔄 Play Again (Fresh Questions)
+                    </button>
+                    <button onclick="copySummaryReceipt()" class="py-4 px-6 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition cursor-pointer">
+                        📋 Share Results
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-4 px-4 text-xs text-slate-500 font-medium">
+        Would You Rather: Predict Your Brother • +100 pts per right guess • +50 pts Dual Telepathy Bonus
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- FIREBASE & MULTIPLAYER GAME ENGINE                        -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- 1. BUILT-IN DILEMMAS (24 CHAOTIC BROTHER PROMPTS) ---
+        const PROMPT_POOL = [
+            { a: "Fight 1 horse-sized duck", b: "Fight 100 duck-sized horses" },
+            { a: "Have to shout every thought out loud", b: "Never be able to speak again" },
+            { a: "Always have 1% phone battery", b: "Always have slow 1-bar Wi-Fi" },
+            { a: "Give up your favorite food forever", b: "Never listen to music again" },
+            { a: "Have your brother control your Instagram for a week", b: "Let your mom read all your group chats" },
+            { a: "Always have to wear wet socks", b: "Always have a tiny pebble in your shoe" },
+            { a: "Be famous for something super embarrassing", b: "Never be recognized for your biggest achievement" },
+            { a: "Have rewind button for your life", b: "Have pause button for your life" },
+            { a: "Only eat spicy food for a year", b: "Only eat completely bland unseasoned food for a year" },
+            { a: "Accidentally reply-all to a work/school email with a meme", b: "Accidentally send a voice note roasting someone to that person" },
+            { a: "Have super strength but no control over it", b: "Be able to fly, but only 2 feet off the ground" },
+            { a: "Never use YouTube/TikTok again", b: "Never play video games again" },
+            { a: "Wake up every morning to loud airhorn blasts", b: "Have to do 50 burpees before touching your phone every day" },
+            { a: "Have unlimited free flights but terrible hotels", b: "Stay in 5-star luxury hotels but only within 2 hours of home" },
+            { a: "Swap wardrobes with your brother for a month", b: "Swap haircuts with your brother for a month" },
+            { a: "Always show up 45 minutes early to everything", b: "Always show up 20 minutes late to everything" },
+            { a: "Have hands for feet", b: "Have feet for hands" },
+            { a: "Win $50,000 right now", b: "Your brother wins $200,000 and has to split it fairly with you" },
+            { a: "Only communicate using movie quotes", b: "Only communicate by singing everything" },
+            { a: "Survive a zombie apocalypse with your brother", b: "Survive a stranded island with your brother" },
+            { a: "Have a browser history leaked on a billboard", b: "Have your camera roll projected at a family dinner" },
+            { a: "Never get stuck in traffic again", b: "Never wait in a line again" },
+            { a: "Be able to talk to animals (they are rude)", b: "Speak every human language fluently" },
+            { a: "Eat a spoonful of mayo", b: "Drink a shot of hot sauce" }
+        ];
+
+        const TOTAL_ROUNDS = 8;
+
+        // --- 2. APP STATE ---
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let firebaseReady = false;
+
+        let gameMode = 'online'; // 'online' or 'local'
+        let roomCode = null;
+        let myRole = null; // 'p1' or 'p2'
+        let unsubscribeRoom = null;
+        let currentRoomData = null;
+        let customPromptsBuffer = [];
+
+        // Current turn UI selections
+        let selectedMyChoice = null;
+        let selectedPrediction = null;
+        let localTurnStep = 'p1'; // For Pass & Play: 'p1' -> 'handoff' -> 'p2' -> 'reveal'
+        let lastConfettiRound = -1;
+
+        // --- 3. FIREBASE INITIALIZATION ---
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    throw new Error("Missing Firebase config");
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Authenticate BEFORE any Firestore queries
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                firebaseReady = true;
+                updateConnectionBadge(true, 'Online Ready');
+            } catch (err) {
+                console.warn("Firebase unavailable, defaulting to local fallback option:", err);
+                firebaseReady = false;
+                updateConnectionBadge(false, 'Offline / Local Mode');
+            }
+        }
+
+        function updateConnectionBadge(isOnline, text) {
+            const dot = document.getElementById('connection-dot');
+            const label = document.getElementById('connection-text');
+            dot.className = `w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}`;
+            label.textContent = text;
+        }
+
+        initFirebase();
+
+        // --- 4. HELPER UTILITIES ---
+        function getAppId() {
+            return typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        }
+
+        // RULE 1: Strict public room path under /artifacts/{appId}/public/data/wyr_rooms/{roomCode}
+        function getRoomDocRef(code) {
+            return doc(db, 'artifacts', getAppId(), 'public', 'data', 'wyr_rooms', code);
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Exclude I and O to avoid confusion
+            let code = '';
+            for (let i = 0; i < 4; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function buildDeck(customList = []) {
+            const shuffled = [...PROMPT_POOL].sort(() => Math.random() - 0.5);
+            const combined = [...customList, ...shuffled];
+            return combined.slice(0, TOTAL_ROUNDS);
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-900 border-slate-700 text-white',
+                success: 'bg-emerald-950 border-emerald-500 text-emerald-200',
+                error: 'bg-rose-950 border-rose-500 text-rose-200',
+                warn: 'bg-amber-950 border-amber-500 text-amber-200'
+            };
+            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold animate-enter pointer-events-auto`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.2s ease';
+                setTimeout(() => toast.remove(), 200);
+            }, 2800);
+        }
+
+        function switchView(viewId) {
+            ['view-home', 'view-lobby', 'view-game', 'view-summary'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+
+            const leaveBtn = document.getElementById('leave-room-btn');
+            if (viewId === 'view-home') {
+                leaveBtn.classList.add('hidden');
+            } else {
+                leaveBtn.classList.remove('hidden');
+            }
+        }
+
+        // --- 5. MODE SWITCHING & ROOM CREATION/JOINING ---
+        window.setGameMode = function(mode) {
+            gameMode = mode;
+            const onlineBtn = document.getElementById('mode-online-btn');
+            const localBtn = document.getElementById('mode-local-btn');
+            const onlineCard = document.getElementById('online-setup-card');
+            const localCard = document.getElementById('local-setup-card');
+
+            if (mode === 'online') {
+                onlineBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-sky-500 text-slate-950 shadow-md transition cursor-pointer flex items-center justify-center gap-1.5';
+                localBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5';
+                onlineCard.classList.remove('hidden');
+                localCard.classList.add('hidden');
+            } else {
+                localBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-orange-500 text-slate-950 shadow-md transition cursor-pointer flex items-center justify-center gap-1.5';
+                onlineBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5';
+                localCard.classList.remove('hidden');
+                onlineCard.classList.add('hidden');
+            }
+        };
+
+        window.createOnlineRoom = async function() {
+            if (!firebaseReady || !currentUser) {
+                showToast("Online sync still connecting—or switch to Pass & Play!", "warn");
+                return;
+            }
+            const nicknameInput = document.getElementById('player-nickname');
+            const nickname = nicknameInput.value.trim() || 'Player 1';
+
+            const btn = document.getElementById('create-room-btn');
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+
+            try {
+                const code = generateRoomCode();
+                const roomRef = getRoomDocRef(code);
+                const initialData = {
+                    roomCode: code,
+                    status: 'lobby', // 'lobby' | 'playing' | 'finished'
+                    currentRound: 0,
+                    roundPhase: 'selecting', // 'selecting' | 'reveal'
+                    prompts: buildDeck(),
+                    p1: {
+                        uid: currentUser.uid,
+                        name: nickname,
+                        score: 0,
+                        correctPredictions: 0,
+                        choice: null,
+                        prediction: null,
+                        locked: false
+                    },
+                    p2: null,
+                    history: [],
+                    createdAt: Date.now()
+                };
+
+                await setDoc(roomRef, initialData);
+                roomCode = code;
+                myRole = 'p1';
+                customPromptsBuffer = [];
+                subscribeToRoom(code);
+                switchView('view-lobby');
+                showToast(`Room ${code} created!`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to create room. Try again!", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create Room';
+            }
+        };
+
+        window.joinOnlineRoom = async function() {
+            if (!firebaseReady || !currentUser) {
+                showToast("Online sync unavailable—try Pass & Play mode!", "warn");
+                return;
+            }
+            const nickname = document.getElementById('player-nickname').value.trim() || 'Player 2';
+            const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+
+            if (code.length !== 4) {
+                showToast("Enter a valid 4-letter room code!", "warn");
+                return;
+            }
+
+            const btn = document.getElementById('join-room-btn');
+            btn.disabled = true;
+            btn.textContent = '...';
+
+            try {
+                const roomRef = getRoomDocRef(code);
+                const snap = await getDoc(roomRef);
+
+                if (!snap.exists()) {
+                    showToast(`Room "${code}" not found! Check the code.`, "error");
+                    return;
+                }
+
+                const data = snap.data();
+                if (data.p1 && data.p1.uid === currentUser.uid) {
+                    myRole = 'p1';
+                } else if (data.p2 && data.p2.uid !== currentUser.uid) {
+                    showToast("Room is already full (2/2 players)!", "error");
+                    return;
+                } else {
+                    myRole = 'p2';
+                    await updateDoc(roomRef, {
+                        p2: {
+                            uid: currentUser.uid,
+                            name: nickname,
+                            score: 0,
+                            correctPredictions: 0,
+                            choice: null,
+                            prediction: null,
+                            locked: false
+                        }
+                    });
+                }
+
+                roomCode = code;
+                subscribeToRoom(code);
+                switchView('view-lobby');
+                showToast(`Joined Room ${code}!`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast("Could not join room. Check connection.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Join';
+            }
+        };
+
+        function subscribeToRoom(code) {
+            if (unsubscribeRoom) unsubscribeRoom();
+            const roomRef = getRoomDocRef(code);
+
+            // Required error callback on onSnapshot
+            unsubscribeRoom = onSnapshot(roomRef, (snapshot) => {
+                if (!snapshot.exists()) return;
+                const data = snapshot.data();
+                const prevRound = currentRoomData ? currentRoomData.currentRound : -1;
+                const prevPhase = currentRoomData ? currentRoomData.roundPhase : null;
+                currentRoomData = data;
+
+                // Reset local button selections when round changes
+                if (data.currentRound !== prevRound || (data.roundPhase === 'selecting' && prevPhase !== 'selecting')) {
+                    selectedMyChoice = null;
+                    selectedPrediction = null;
+                }
+
+                renderSyncedState(data);
+            }, (error) => {
+                console.error("Realtime listener error:", error);
+                showToast("Lost real-time sync with room.", "error");
+            });
+        }
+
+        // --- 6. LOBBY & CUSTOM PROMPT ACTIONS ---
+        window.copyRoomCode = function() {
+            if (!roomCode) return;
+            const temp = document.createElement('textarea');
+            temp.value = roomCode;
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Copied room code: ${roomCode}`, 'success');
+            } catch (e) {
+                showToast(`Room code is ${roomCode}`, 'info');
+            }
+            document.body.removeChild(temp);
+        };
+
+        window.addCustomPromptToRoom = async function() {
+            if (myRole !== 'p1' || !roomCode || !currentRoomData) return;
+            const optA = document.getElementById('custom-opt-a').value.trim();
+            const optB = document.getElementById('custom-opt-b').value.trim();
+
+            if (!optA || !optB) {
+                showToast("Fill in both Option A and Option B!", "warn");
+                return;
+            }
+            if (customPromptsBuffer.length >= 4) {
+                showToast("Max 4 custom questions per game!", "warn");
+                return;
+            }
+
+            customPromptsBuffer.push({ a: optA, b: optB });
+            const newDeck = buildDeck(customPromptsBuffer);
+
+            try {
+                await updateDoc(getRoomDocRef(roomCode), { prompts: newDeck });
+                document.getElementById('custom-opt-a').value = '';
+                document.getElementById('custom-opt-b').value = '';
+                document.getElementById('custom-count-badge').textContent = `${customPromptsBuffer.length} custom added`;
+                showToast("Added custom dilemma to the deck!", "success");
+            } catch (err) {
+                showToast("Couldn't add custom prompt.", "error");
+            }
+        };
+
+        window.startOnlineGame = async function() {
+            if (myRole !== 'p1' || !currentRoomData || !currentRoomData.p2) return;
+            try {
+                await updateDoc(getRoomDocRef(roomCode), {
+                    status: 'playing',
+                    currentRound: 0,
+                    roundPhase: 'selecting',
+                    'p1.choice': null,
+                    'p1.prediction': null,
+                    'p1.locked': false,
+                    'p2.choice': null,
+                    'p2.prediction': null,
+                    'p2.locked': false
+                });
+            } catch (err) {
+                showToast("Failed to start game.", "error");
+            }
+        };
+
+        // --- 7. PASS & PLAY (LOCAL 1-SCREEN FALLBACK) ---
+        window.startLocalGame = function() {
+            const p1Name = document.getElementById('local-p1-name').value.trim() || 'Brother 1';
+            const p2Name = document.getElementById('local-p2-name').value.trim() || 'Brother 2';
+
+            gameMode = 'local';
+            myRole = 'p1';
+            localTurnStep = 'p1';
+            selectedMyChoice = null;
+            selectedPrediction = null;
+
+            currentRoomData = {
+                roomCode: 'LOCAL',
+                status: 'playing',
+                currentRound: 0,
+                roundPhase: 'selecting',
+                prompts: buildDeck(),
+                p1: { name: p1Name, score: 0, correctPredictions: 0, choice: null, prediction: null, locked: false },
+                p2: { name: p2Name, score: 0, correctPredictions: 0, choice: null, prediction: null, locked: false },
+                history: []
+            };
+
+            renderSyncedState(currentRoomData);
+        };
+
+        window.revealLocalP2Turn = function() {
+            localTurnStep = 'p2';
+            myRole = 'p2';
+            selectedMyChoice = null;
+            selectedPrediction = null;
+            document.getElementById('local-handoff-screen').classList.add('hidden');
+            document.getElementById('step-selection').classList.remove('hidden');
+            renderSelectionUI(currentRoomData);
+        };
+
+        // --- 8. MAIN UI STATE SYNCHRONIZER ---
+        function renderSyncedState(data) {
+            if (data.status === 'lobby') {
+                switchView('view-lobby');
+                document.getElementById('lobby-room-code').textContent = data.roomCode;
+                document.getElementById('lobby-p1-name').textContent = data.p1.name;
+
+                // Show custom prompt builder only to host
+                const customBox = document.getElementById('host-custom-prompt-box');
+                if (myRole === 'p1') {
+                    customBox.classList.remove('hidden');
+                } else {
+                    customBox.classList.add('hidden');
+                }
+
+                const startBtn = document.getElementById('start-online-game-btn');
+                if (data.p2) {
+                    document.getElementById('lobby-p2-name').textContent = data.p2.name;
+                    document.getElementById('lobby-p2-name').className = 'font-bold text-white text-base';
+                    document.getElementById('lobby-p2-sub').textContent = 'Connected & Ready';
+                    document.getElementById('lobby-p2-sub').className = 'text-xs text-orange-400 font-semibold';
+                    document.getElementById('lobby-p2-badge').textContent = 'Ready';
+                    document.getElementById('lobby-p2-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                    document.getElementById('lobby-p2-card').className = 'bg-slate-900/90 border-2 border-orange-500/40 rounded-2xl p-4 flex items-center justify-between';
+
+                    if (myRole === 'p1') {
+                        startBtn.disabled = false;
+                        startBtn.textContent = 'Start 8-Round Duel 🚀';
+                        startBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-orange-500 hover:opacity-95 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer';
+                    } else {
+                        startBtn.disabled = true;
+                        startBtn.textContent = `Waiting for ${data.p1.name} to press Start...`;
+                        startBtn.className = 'w-full py-4 rounded-2xl bg-slate-800 text-sky-400 font-bold text-sm animate-pulse-slow';
+                    }
+                } else {
+                    document.getElementById('lobby-p2-name').textContent = 'Waiting for brother...';
+                    document.getElementById('lobby-p2-name').className = 'font-bold text-slate-400 text-base';
+                    document.getElementById('lobby-p2-badge').textContent = 'Empty';
+                    startBtn.disabled = true;
+                    startBtn.textContent = 'Waiting for Player 2 to Join...';
+                    startBtn.className = 'w-full py-4 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-base cursor-not-allowed';
+                }
+                return;
+            }
+
+            if (data.status === 'playing') {
+                switchView('view-game');
+                // Update Header Scores
+                document.getElementById('game-p1-name').textContent = data.p1.name;
+                document.getElementById('game-p1-score').textContent = `${data.p1.score} pts`;
+                document.getElementById('game-p2-name').textContent = data.p2.name;
+                document.getElementById('game-p2-score').textContent = `${data.p2.score} pts`;
+                document.getElementById('round-indicator').textContent = `Round ${data.currentRound + 1} / ${TOTAL_ROUNDS}`;
+
+                const passBanner = document.getElementById('pass-device-banner');
+                if (gameMode === 'local') {
+                    passBanner.classList.remove('hidden');
+                    passBanner.textContent = localTurnStep === 'p1' ? `${data.p1.name}'s Turn` : `${data.p2.name}'s Turn`;
+                } else {
+                    passBanner.classList.add('hidden');
+                }
+
+                if (data.roundPhase === 'selecting') {
+                    document.getElementById('step-reveal').classList.add('hidden');
+                    if (gameMode === 'local' && localTurnStep === 'handoff') {
+                        document.getElementById('step-selection').classList.add('hidden');
+                        document.getElementById('local-handoff-screen').classList.remove('hidden');
+                        document.getElementById('handoff-target-name').textContent = data.p2.name;
+                    } else {
+                        document.getElementById('local-handoff-screen').classList.add('hidden');
+                        document.getElementById('step-selection').classList.remove('hidden');
+                        renderSelectionUI(data);
+                    }
+                } else if (data.roundPhase === 'reveal') {
+                    document.getElementById('step-selection').classList.add('hidden');
+                    document.getElementById('local-handoff-screen').classList.add('hidden');
+                    document.getElementById('step-reveal').classList.remove('hidden');
+                    renderRevealUI(data);
+                }
+                return;
+            }
+
+            if (data.status === 'finished') {
+                switchView('view-summary');
+                renderSummaryUI(data);
+            }
+        }
+
+        // --- 9. STEP 1: DUAL CHOICE SELECTION LOGIC ---
+        function renderSelectionUI(data) {
+            const prompt = data.prompts[data.currentRound];
+            document.getElementById('prompt-text-a').textContent = prompt.a;
+            document.getElementById('prompt-text-b').textContent = prompt.b;
+            document.getElementById('card-my-A-text').textContent = prompt.a;
+            document.getElementById('card-my-B-text').textContent = prompt.b;
+            document.getElementById('card-pred-A-text').textContent = prompt.a;
+            document.getElementById('card-pred-B-text').textContent = prompt.b;
+
+            const me = data[myRole];
+            const brotherRole = myRole === 'p1' ? 'p2' : 'p1';
+            const brother = data[brotherRole];
+
+            // Personalize labels
+            if (gameMode === 'local') {
+                document.getElementById('my-choice-label').textContent = `What ${me.name} would pick:`;
+                document.getElementById('pred-choice-label').textContent = `Predict what ${brother.name} will pick:`;
+            } else {
+                document.getElementById('my-choice-label').textContent = `What YOU would pick:`;
+                document.getElementById('pred-choice-label').textContent = `Predict what ${brother.name} picked:`;
+            }
+
+            // Live opponent status pill
+            const oppPill = document.getElementById('live-opponent-status');
+            if (gameMode === 'local') {
+                oppPill.textContent = localTurnStep === 'p1' ? '1st Turn (Secret)' : '2nd Turn (Final)';
+                oppPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            } else if (brother.locked) {
+                oppPill.textContent = `✅ ${brother.name} Locked In!`;
+                oppPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+            } else {
+                oppPill.textContent = `⏳ ${brother.name} thinking...`;
+                oppPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 animate-pulse-slow';
+            }
+
+            // If player already locked in on Firestore, reflect saved choices
+            const effectiveMyChoice = me.locked ? me.choice : selectedMyChoice;
+            const effectivePred = me.locked ? me.prediction : selectedPrediction;
+
+            // Update card highlight states
+            document.getElementById('btn-my-A').classList.toggle('option-a-selected', effectiveMyChoice === 'A');
+            document.getElementById('btn-my-B').classList.toggle('option-b-selected', effectiveMyChoice === 'B');
+            document.getElementById('btn-pred-A').classList.toggle('option-a-selected', effectivePred === 'A');
+            document.getElementById('btn-pred-B').classList.toggle('option-b-selected', effectivePred === 'B');
+
+            document.getElementById('my-choice-badge').textContent = effectiveMyChoice ? `Picked ${effectiveMyChoice}` : 'Required';
+            document.getElementById('my-choice-badge').className = effectiveMyChoice ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-slate-500';
+
+            document.getElementById('pred-choice-badge').textContent = effectivePred ? `Predicted ${effectivePred}` : 'Required';
+            document.getElementById('pred-choice-badge').className = effectivePred ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-slate-500';
+
+            // Lock-in Button State
+            const lockBtn = document.getElementById('lock-in-btn');
+            if (me.locked) {
+                lockBtn.disabled = true;
+                lockBtn.textContent = `Locked In! Waiting for ${brother.name}... ⏳`;
+                lockBtn.className = 'w-full py-4 rounded-2xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-extrabold text-base cursor-not-allowed animate-pulse-slow';
+            } else if (effectiveMyChoice && effectivePred) {
+                lockBtn.disabled = false;
+                lockBtn.textContent = 'Lock In Choices 🔒';
+                lockBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-orange-500 hover:opacity-95 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer';
+            } else {
+                lockBtn.disabled = true;
+                lockBtn.textContent = 'Select Both Choices to Lock In 🔒';
+                lockBtn.className = 'w-full py-4 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-base cursor-not-allowed';
+            }
+        }
+
+        window.selectMyChoice = function(opt) {
+            if (currentRoomData && currentRoomData[myRole]?.locked) return;
+            selectedMyChoice = opt;
+            renderSelectionUI(currentRoomData);
+        };
+
+        window.selectPrediction = function(opt) {
+            if (currentRoomData && currentRoomData[myRole]?.locked) return;
+            selectedPrediction = opt;
+            renderSelectionUI(currentRoomData);
+        };
+
+        window.submitRoundChoices = async function() {
+            if (!selectedMyChoice || !selectedPrediction || !currentRoomData) return;
+
+            // LOCAL PASS & PLAY FLOW
+            if (gameMode === 'local') {
+                if (localTurnStep === 'p1') {
+                    currentRoomData.p1.choice = selectedMyChoice;
+                    currentRoomData.p1.prediction = selectedPrediction;
+                    currentRoomData.p1.locked = true;
+                    localTurnStep = 'handoff';
+                    renderSyncedState(currentRoomData);
+                } else if (localTurnStep === 'p2') {
+                    currentRoomData.p2.choice = selectedMyChoice;
+                    currentRoomData.p2.prediction = selectedPrediction;
+                    currentRoomData.p2.locked = true;
+                    computeAndApplyRoundScore(currentRoomData);
+                    currentRoomData.roundPhase = 'reveal';
+                    renderSyncedState(currentRoomData);
+                }
+                return;
+            }
+
+            // ONLINE FIREBASE FLOW
+            const lockBtn = document.getElementById('lock-in-btn');
+            lockBtn.disabled = true;
+            lockBtn.textContent = 'Locking in...';
+
+            try {
+                const roomRef = getRoomDocRef(roomCode);
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) return;
+                const latest = snap.data();
+
+                latest[myRole].choice = selectedMyChoice;
+                latest[myRole].prediction = selectedPrediction;
+                latest[myRole].locked = true;
+
+                // If BOTH players are now locked in, calculate scores and trigger reveal!
+                if (latest.p1.locked && latest.p2.locked && latest.roundPhase === 'selecting') {
+                    computeAndApplyRoundScore(latest);
+                    await updateDoc(roomRef, {
+                        p1: latest.p1,
+                        p2: latest.p2,
+                        history: latest.history,
+                        roundPhase: 'reveal'
+                    });
+                } else {
+                    await updateDoc(roomRef, {
+                        [`${myRole}.choice`]: selectedMyChoice,
+                        [`${myRole}.prediction`]: selectedPrediction,
+                        [`${myRole}.locked`]: true
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to lock in choices. Try again!", "error");
+            }
+        };
+
+        // --- 10. SCORING & REVEAL LOGIC ---
+        function computeAndApplyRoundScore(data) {
+            const p1Correct = data.p1.prediction === data.p2.choice;
+            const p2Correct = data.p2.prediction === data.p1.choice;
+            const bothCorrect = p1Correct && p2Correct;
+
+            let p1Earned = p1Correct ? 100 : 0;
+            let p2Earned = p2Correct ? 100 : 0;
+
+            if (bothCorrect) {
+                p1Earned += 50; // Brother Telepathy streak bonus
+                p2Earned += 50;
+            }
+
+            data.p1.score += p1Earned;
+            data.p2.score += p2Earned;
+            if (p1Correct) data.p1.correctPredictions += 1;
+            if (p2Correct) data.p2.correctPredictions += 1;
+
+            const prompt = data.prompts[data.currentRound];
+            data.history = data.history || [];
+            data.history.push({
+                round: data.currentRound + 1,
+                promptA: prompt.a,
+                promptB: prompt.b,
+                p1Choice: data.p1.choice,
+                p1Pred: data.p1.prediction,
+                p1Correct,
+                p1Earned,
+                p2Choice: data.p2.choice,
+                p2Pred: data.p2.prediction,
+                p2Correct,
+                p2Earned,
+                sameBraincell: data.p1.choice === data.p2.choice
+            });
+        }
+
+        function renderRevealUI(data) {
+            const lastRound = data.history[data.history.length - 1];
+            if (!lastRound) return;
+
+            const badge = document.getElementById('reveal-vibe-badge');
+            const headline = document.getElementById('reveal-headline');
+
+            if (lastRound.p1Correct && lastRound.p2Correct) {
+                badge.textContent = 'BROTHER TELEPATHY (+50 BONUS) 🧠⚡';
+                badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+                headline.textContent = 'You both read each other’s minds!';
+
+                if (lastConfettiRound !== data.currentRound && typeof confetti === 'function') {
+                    lastConfettiRound = data.currentRound;
+                    confetti({ particleCount: 65, spread: 60, origin: { y: 0.65 } });
+                }
+            } else if (!lastRound.p1Correct && !lastRound.p2Correct) {
+                badge.textContent = 'TOTAL STRANGERS 💀';
+                badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-rose-500/20 text-rose-400 border border-rose-500/40';
+                headline.textContent = 'Neither of you knows the other at all!';
+            } else if (lastRound.sameBraincell) {
+                badge.textContent = 'SAME BRAINCELL 🤝';
+                badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/40';
+                headline.textContent = 'You picked the exact same thing!';
+            } else {
+                badge.textContent = 'MIND READER 🧠';
+                badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40';
+                const readerName = lastRound.p1Correct ? data.p1.name : data.p2.name;
+                headline.textContent = `${readerName} nailed the prediction!`;
+            }
+
+            // Populate P1 Card
+            document.getElementById('rev-p1-name').textContent = data.p1.name;
+            document.getElementById('rev-p1-pts').textContent = `+${lastRound.p1Earned} pts`;
+            document.getElementById('rev-p1-pts').className = lastRound.p1Earned > 0
+                ? 'font-extrabold text-xs px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                : 'font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400';
+            document.getElementById('rev-p1-actual').textContent = `${lastRound.p1Choice}: ${lastRound.p1Choice === 'A' ? lastRound.promptA : lastRound.promptB}`;
+            document.getElementById('rev-p1-pred').innerHTML = lastRound.p1Correct
+                ? `<span class="text-emerald-400">✅ Option ${lastRound.p1Pred} (Spot on!)</span>`
+                : `<span class="text-rose-400">❌ Option ${lastRound.p1Pred} (Wrong!)</span>`;
+
+            // Populate P2 Card
+            document.getElementById('rev-p2-name').textContent = data.p2.name;
+            document.getElementById('rev-p2-pts').textContent = `+${lastRound.p2Earned} pts`;
+            document.getElementById('rev-p2-pts').className = lastRound.p2Earned > 0
+                ? 'font-extrabold text-xs px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                : 'font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400';
+            document.getElementById('rev-p2-actual').textContent = `${lastRound.p2Choice}: ${lastRound.p2Choice === 'A' ? lastRound.promptA : lastRound.promptB}`;
+            document.getElementById('rev-p2-pred').innerHTML = lastRound.p2Correct
+                ? `<span class="text-emerald-400">✅ Option ${lastRound.p2Pred} (Spot on!)</span>`
+                : `<span class="text-rose-400">❌ Option ${lastRound.p2Pred} (Wrong!)</span>`;
+
+            // Next Round Button Visibility (Host controls online, or either in local)
+            const nextBtn = document.getElementById('next-round-btn');
+            const waitMsg = document.getElementById('waiting-host-next-msg');
+            const isFinalRound = data.currentRound + 1 >= TOTAL_ROUNDS;
+            nextBtn.textContent = isFinalRound ? 'See Final Telepathy Results 🏆' : 'Next Round ➡️';
+
+            if (gameMode === 'local' || myRole === 'p1') {
+                nextBtn.classList.remove('hidden');
+                waitMsg.classList.add('hidden');
+            } else {
+                nextBtn.classList.add('hidden');
+                waitMsg.classList.remove('hidden');
+            }
+        }
+
+        window.advanceToNextRound = async function() {
+            if (!currentRoomData) return;
+            const nextRoundIdx = currentRoomData.currentRound + 1;
+            const isFinished = nextRoundIdx >= TOTAL_ROUNDS;
+
+            if (gameMode === 'local') {
+                if (isFinished) {
+                    currentRoomData.status = 'finished';
+                } else {
+                    currentRoomData.currentRound = nextRoundIdx;
+                    currentRoomData.roundPhase = 'selecting';
+                    currentRoomData.p1.choice = null;
+                    currentRoomData.p1.prediction = null;
+                    currentRoomData.p1.locked = false;
+                    currentRoomData.p2.choice = null;
+                    currentRoomData.p2.prediction = null;
+                    currentRoomData.p2.locked = false;
+                    localTurnStep = 'p1';
+                    myRole = 'p1';
+                    selectedMyChoice = null;
+                    selectedPrediction = null;
+                }
+                renderSyncedState(currentRoomData);
+                return;
+            }
+
+            if (myRole !== 'p1') return;
+            try {
+                const roomRef = getRoomDocRef(roomCode);
+                if (isFinished) {
+                    await updateDoc(roomRef, { status: 'finished' });
+                } else {
+                    await updateDoc(roomRef, {
+                        currentRound: nextRoundIdx,
+                        roundPhase: 'selecting',
+                        'p1.choice': null,
+                        'p1.prediction': null,
+                        'p1.locked': false,
+                        'p2.choice': null,
+                        'p2.prediction': null,
+                        'p2.locked': false
+                    });
+                }
+            } catch (err) {
+                showToast("Couldn't advance round.", "error");
+            }
+        };
+
+        // --- 11. END-OF-GAME SUMMARY ---
+        function renderSummaryUI(data) {
+            const p1 = data.p1;
+            const p2 = data.p2;
+
+            let winnerTitle = '';
+            if (p1.score > p2.score) {
+                winnerTitle = `${p1.name} is the Ultimate Mind Reader!`;
+            } else if (p2.score > p1.score) {
+                winnerTitle = `${p2.name} is the Ultimate Mind Reader!`;
+            } else {
+                winnerTitle = `Exact Tie! Shared Brother Braincell!`;
+            }
+
+            const totalPossibleGuesses = TOTAL_ROUNDS * 2;
+            const totalRight = p1.correctPredictions + p2.correctPredictions;
+            const telepathyPct = Math.round((totalRight / totalPossibleGuesses) * 100);
+
+            document.getElementById('summary-winner-title').textContent = winnerTitle;
+            document.getElementById('summary-telepathy-stat').innerHTML = `Brother Telepathy Sync Rate: <span class="text-emerald-400 font-bold">${telepathyPct}%</span> (${totalRight}/${totalPossibleGuesses} right guesses)`;
+
+            document.getElementById('sum-p1-name').textContent = p1.name;
+            document.getElementById('sum-p1-score').textContent = `${p1.score} pts`;
+            document.getElementById('sum-p1-acc').textContent = `${p1.correctPredictions}/${TOTAL_ROUNDS} predicted`;
+
+            document.getElementById('sum-p2-name').textContent = p2.name;
+            document.getElementById('sum-p2-score').textContent = `${p2.score} pts`;
+            document.getElementById('sum-p2-acc').textContent = `${p2.correctPredictions}/${TOTAL_ROUNDS} predicted`;
+
+            // Render Round Breakdown
+            const listEl = document.getElementById('summary-rounds-list');
+            listEl.innerHTML = (data.history || []).map(item => `
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
+                    <div class="flex items-center justify-between font-bold text-slate-300">
+                        <span>Round ${item.round}: ${item.promptA} vs ${item.promptB}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-3 text-[11px] pt-1">
+                        <span class="${item.p1Correct ? 'text-emerald-400' : 'text-slate-400'}">
+                            <strong>${p1.name}:</strong> Picked ${item.p1Choice}, Guessed ${item.p1Pred} ${item.p1Correct ? '✅' : '❌'}
+                        </span>
+                        <span class="${item.p2Correct ? 'text-emerald-400' : 'text-slate-400'}">
+                            <strong>${p2.name}:</strong> Picked ${item.p2Choice}, Guessed ${item.p2Pred} ${item.p2Correct ? '✅' : '❌'}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+            }
+        }
+
+        window.resetAndPlayAgain = async function() {
+            if (!currentRoomData) return;
+
+            if (gameMode === 'local') {
+                currentRoomData.status = 'playing';
+                currentRoomData.currentRound = 0;
+                currentRoomData.roundPhase = 'selecting';
+                currentRoomData.prompts = buildDeck();
+                currentRoomData.history = [];
+                currentRoomData.p1.score = 0;
+                currentRoomData.p1.correctPredictions = 0;
+                currentRoomData.p1.choice = null;
+                currentRoomData.p1.prediction = null;
+                currentRoomData.p1.locked = false;
+                currentRoomData.p2.score = 0;
+                currentRoomData.p2.correctPredictions = 0;
+                currentRoomData.p2.choice = null;
+                currentRoomData.p2.prediction = null;
+                currentRoomData.p2.locked = false;
+                localTurnStep = 'p1';
+                myRole = 'p1';
+                selectedMyChoice = null;
+                selectedPrediction = null;
+                renderSyncedState(currentRoomData);
+                return;
+            }
+
+            if (myRole !== 'p1') {
+                showToast(`Ask ${currentRoomData.p1.name} (Host) to start the rematch!`, "info");
+                return;
+            }
+
+            try {
+                await updateDoc(getRoomDocRef(roomCode), {
+                    status: 'playing',
+                    currentRound: 0,
+                    roundPhase: 'selecting',
+                    prompts: buildDeck(customPromptsBuffer),
+                    history: [],
+                    'p1.score': 0,
+                    'p1.correctPredictions': 0,
+                    'p1.choice': null,
+                    'p1.prediction': null,
+                    'p1.locked': false,
+                    'p2.score': 0,
+                    'p2.correctPredictions': 0,
+                    'p2.choice': null,
+                    'p2.prediction': null,
+                    'p2.locked': false
+                });
+            } catch (err) {
+                showToast("Couldn't reset game.", "error");
+            }
+        };
+
+        window.copySummaryReceipt = function() {
+            if (!currentRoomData) return;
+            const p1 = currentRoomData.p1;
+            const p2 = currentRoomData.p2;
+            const text = `🧠 WOULD YOU RATHER — PREDICT YOUR BROTHER\n🏆 ${p1.name}: ${p1.score} pts (${p1.correctPredictions}/8)\n🔥 ${p2.name}: ${p2.score} pts (${p2.correctPredictions}/8)`;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast("Copied final scoreboard to clipboard!", "success");
+            } catch (e) {
+                showToast("Could not copy automatically.", "error");
+            }
+            document.body.removeChild(temp);
+        };
+
+        window.leaveGame = function() {
+            if (unsubscribeRoom) {
+                unsubscribeRoom();
+                unsubscribeRoom = null;
+            }
+            roomCode = null;
+            myRole = null;
+            currentRoomData = null;
+            selectedMyChoice = null;
+            selectedPrediction = null;
+            switchView('view-home');
+        };
+    </script>
 </body>
 </html>
