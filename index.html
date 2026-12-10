@@ -1,318 +1,849 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sq">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Neon Pong</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Survive teacher “Miranda”</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#05060f;color:#e8f0ff;font-family:system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden;touch-action:none}
-  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-  canvas{max-width:100vw;max-height:100vh;aspect-ratio:8/5;width:100%;background:#070818;box-shadow:0 0 60px #00e5ff33,0 0 120px #ff2bd633;border-radius:12px}
-  #ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#14153a,#05060f 70%);z-index:5}
-  #ui.hide{display:none}
-  .card{text-align:center;padding:28px;max-width:420px;width:92%}
-  h1{font-size:clamp(40px,10vw,68px);letter-spacing:6px;font-weight:900;
-     background:linear-gradient(90deg,#00e5ff,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent;
-     filter:drop-shadow(0 0 18px #00e5ff66);margin-bottom:6px}
-  p.sub{opacity:.65;margin-bottom:28px}
-  button{font:inherit;font-weight:700;letter-spacing:2px;color:#fff;border:2px solid #00e5ff;background:#00e5ff14;padding:14px 22px;border-radius:10px;
-         cursor:pointer;width:100%;margin:8px 0;box-shadow:0 0 18px #00e5ff55,inset 0 0 12px #00e5ff33;transition:.15s}
-  button:hover{background:#00e5ff33;transform:translateY(-1px)}
-  button.pink{border-color:#ff2bd6;background:#ff2bd614;box-shadow:0 0 18px #ff2bd655,inset 0 0 12px #ff2bd633}
-  button.pink:hover{background:#ff2bd633}
-  input{font:inherit;font-size:28px;font-weight:800;letter-spacing:10px;text-align:center;text-transform:uppercase;width:100%;padding:12px;margin:8px 0;
-        border-radius:10px;border:2px solid #ffffff33;background:#0b0c22;color:#fff;outline:none}
-  input:focus{border-color:#ff2bd6;box-shadow:0 0 18px #ff2bd655}
-  .code{font-size:56px;font-weight:900;letter-spacing:14px;margin:10px 0;color:#00e5ff;text-shadow:0 0 22px #00e5ff}
-  .msg{min-height:22px;margin-top:10px;opacity:.8;font-size:14px}
-  #hud{position:fixed;top:8px;left:0;right:0;text-align:center;font-size:12px;opacity:.45;pointer-events:none;z-index:2}
+  :root{--green:#35d07f;--yellow:#ffd23f;--orange:#ff8a3d;--red:#ff3b4e;--ink:#fff}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#120b24;color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:6px;
+    padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 10px);position:relative}
+
+  /* ---------- HUD ---------- */
+  #top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  h1{font-size:clamp(15px,4.6vw,21px);font-weight:900;letter-spacing:.5px;line-height:1.1}
+  h1 span{color:var(--yellow)}
+  #mute{font-size:20px;width:40px;height:40px;border-radius:50%;border:2px solid #ffffff40;background:#ffffff14;color:#fff;cursor:pointer}
+  #stats{display:flex;justify-content:space-between;font-size:13px;font-weight:700;opacity:.9}
+  #meterWrap .mlabel{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:3px;letter-spacing:.5px}
+  #meter{position:relative;height:18px;border-radius:10px;overflow:hidden;border:2px solid #fff;
+    background:linear-gradient(90deg,#35d07f,#ffd23f 55%,#ff3b4e)}
+  #mask{position:absolute;top:0;right:0;bottom:0;width:100%;background:#1e1438;transition:width .08s linear}
+  #meter.hot{animation:hot .35s infinite alternate}
+  @keyframes hot{to{box-shadow:0 0 14px 3px #ff3b4e;border-color:#ff9aa4}}
+
+  /* ---------- Stage ---------- */
+  #stage{flex:1;min-height:0;position:relative;border-radius:16px;overflow:hidden;border:3px solid #ffffff22;background:#1b1233}
+  #scene{position:absolute;inset:0;display:block}
+  #status{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:99px;font-weight:900;
+    font-size:clamp(12px,3.6vw,15px);white-space:nowrap;border:2px solid #000;color:#000;background:var(--green);transition:background .15s;z-index:2}
+  #status.okay{background:var(--yellow)} #status.warn{background:var(--orange)}
+  #status.laser{background:var(--red);color:#fff;animation:shake .12s infinite}
+  @keyframes shake{25%{transform:translateX(calc(-50% - 2px))}75%{transform:translateX(calc(-50% + 2px))}}
+  #banner{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) rotate(-3deg) scale(0);max-width:92%;text-align:center;
+    background:var(--yellow);color:#000;border:4px solid #000;padding:8px 14px;font-weight:900;font-size:clamp(17px,5.6vw,28px);
+    text-transform:uppercase;line-height:1.1;box-shadow:5px 5px 0 #000;pointer-events:none;z-index:3;opacity:0}
+  #banner.danger{background:var(--red);color:#fff}
+  #banner.good{background:var(--green)}
+  #banner.show{animation:pop 1.5s ease forwards}
+  @keyframes pop{0%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(0)}
+    12%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(1.15)}
+    20%{transform:translate(-50%,-50%) rotate(-3deg) scale(1)}
+    80%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-60%) rotate(-3deg) scale(1)}}
+
+  /* ---------- Overlays ---------- */
+  .overlay{position:absolute;inset:0;background:rgba(12,6,28,.9);display:flex;align-items:center;justify-content:center;z-index:5;padding:14px;overflow:auto}
+  .overlay.hide{display:none}
+  .modal{text-align:center;width:100%;max-width:380px}
+  .modal .big{font-size:54px;margin-bottom:4px}
+  .modal h2{font-size:clamp(24px,7.5vw,34px);font-weight:900;line-height:1.05;margin-bottom:10px}
+  .modal h2 span{color:var(--yellow)}
+  .modal p{font-size:15px;opacity:.9;margin-bottom:8px;line-height:1.35}
+  .modal ul{list-style:none;text-align:left;font-size:14px;line-height:1.35;margin:10px 0 14px}
+  .modal li{margin:6px 0}
+  .reason{background:#ffffff14;border:2px dashed #ffffff55;border-radius:12px;padding:10px;margin:10px 0;font-weight:700}
+  .stat{font-size:14px;opacity:.85;margin-bottom:12px}
+  .cta{font:inherit;font-weight:900;font-size:19px;letter-spacing:1px;color:#000;background:var(--yellow);border:3px solid #000;border-radius:14px;
+    padding:14px 18px;width:100%;box-shadow:0 5px 0 #000;cursor:pointer}
+  .cta:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+  .hint{font-size:12px;opacity:.55;margin-top:10px}
+
+  /* ---------- Controls ---------- */
+  #controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{position:relative;overflow:hidden;font:inherit;color:#fff;border:3px solid #000;border-radius:16px;cursor:pointer;
+    height:clamp(60px,10.5dvh,86px);padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    box-shadow:0 5px 0 #000;touch-action:none;-webkit-user-select:none;user-select:none;text-align:center}
+  .btn:active,.btn.on{transform:translateY(4px);box-shadow:0 1px 0 #000}
+  .btn .ic{font-size:clamp(20px,3.8dvh,28px);line-height:1}
+  .btn b{font-size:clamp(12px,3.7vw,15px);font-weight:900;line-height:1.05}
+  .btn small{font-size:10px;opacity:.85;line-height:1}
+  .btn .cd{position:absolute;inset:0;background:#000a;transform-origin:bottom;transform:scaleY(0);pointer-events:none}
+  .btn .key{position:absolute;top:3px;right:6px;font-size:10px;font-weight:800;opacity:.7;display:none}
+  @media (hover:hover) and (pointer:fine){.btn .key{display:block}}
+  #bInn{background:#2a9d6f} #bDodge{background:#3b7bd8} #bBlame{background:#c8481f} #bWC{background:#8a4fd6}
+  .btn.off{filter:grayscale(.9) brightness(.6)}
 </style>
 </head>
 <body>
-<div id="wrap"><canvas id="c" width="800" height="500"></canvas></div>
-<div id="hud">Mouse / touch / W-S / ↑↓ to move</div>
+<div id="app">
+  <header id="top">
+    <h1>Survive teacher <span>“Miranda”</span></h1>
+    <button id="mute" aria-label="Zëri">🔊</button>
+  </header>
+  <div id="stats"><span>⏱ Minuta <b id="min">0</b>/45</span><span>🏆 Rekord: <b id="best">0</b> min</span></div>
+  <div id="meterWrap">
+    <div class="mlabel"><span>👀 MATËSI I DYSHIMIT</span><b id="pct">0%</b></div>
+    <div id="meter"><div id="mask"></div></div>
+  </div>
 
-<div id="ui">
-  <div class="card" id="menu">
-    <h1>NEON PONG</h1>
-    <p class="sub">Online 1v1. No server, no sign-up.</p>
-    <button id="create">CREATE ROOM</button>
-    <div style="opacity:.5;margin:8px 0">or</div>
-    <input id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off">
-    <button id="join" class="pink">JOIN ROOM</button>
-    <div class="msg" id="menuMsg"></div>
-  </div>
-  <div class="card" id="waiting" style="display:none">
-    <h1 style="font-size:40px">YOUR ROOM</h1>
-    <div class="code" id="roomCode">----</div>
-    <p class="sub">Send this code to your brother.<br>The game starts when he joins.</p>
-    <button id="copy">COPY INVITE LINK</button>
-  </div>
+  <main id="stage">
+    <canvas id="scene"></canvas>
+    <div id="status">Miranda po pi kafen ☕</div>
+    <div id="banner"></div>
+
+    <div id="start" class="overlay">
+      <div class="modal">
+        <div class="big">👩‍🏫😇</div>
+        <h2>Survive teacher <span>“Miranda”</span></h2>
+        <p>Mbijeto 45 minuta orë mësimi pa të të kapur Miranda!</p>
+        <ul>
+          <li>😇 <b>Mbaje shtypur</b> «Bëj të pafajshëm» kur Miranda po të shikon.</li>
+          <li>🏃 <b>Shmangu</b> pikërisht kur vjen shkumësi, topi i letrës ose testi.</li>
+          <li>😈 «Fajëso shokun» është rrezik: mos e provo kur Miranda ka <b>Laser</b>!</li>
+          <li>🚽 «Leje WC»: vetëm 2 herë, të bën të paprekshëm për 4 sekonda.</li>
+        </ul>
+        <button class="cta" id="go">FILLO ORËN ▶</button>
+        <div class="hint">Tastiera: Hapësirë/A = pafajësi · S/↓ = shmangu · D = fajëso · F = WC</div>
+      </div>
+    </div>
+
+    <div id="over" class="overlay hide">
+      <div class="modal">
+        <div class="big" id="oEmoji">🚨</div>
+        <h2 id="oTitle">DETENCION!</h2>
+        <div class="reason" id="oReason"></div>
+        <div class="stat" id="oStat"></div>
+        <button class="cta" id="retry">PROVO PËRSËRI ↻</button>
+      </div>
+    </div>
+  </main>
+
+  <footer id="controls">
+    <button class="btn" id="bInn"><span class="key">A</span><span class="ic">😇</span><b>Bëj të pafajshëm</b><small>mbaje shtypur</small><i class="cd"></i></button>
+    <button class="btn" id="bDodge"><span class="key">S</span><span class="ic">🏃</span><b>Shmangu!</b><small>kundër shkumësit</small><i class="cd"></i></button>
+    <button class="btn" id="bBlame"><span class="key">D</span><span class="ic">😈</span><b>Fajëso shokun</b><small>rrezik i madh</small><i class="cd"></i></button>
+    <button class="btn" id="bWC"><span class="key">F</span><span class="ic">🚽</span><b>Leje WC</b><small id="wcLeft">2 të mbetura</small><i class="cd"></i></button>
+  </footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous"></script>
 <script>
 (() => {
-const W = 800, H = 500, PW = 12, PH = 90, BR = 8, WIN = 7;
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+'use strict';
+
+/* =====================================================================
+   KONSTANTE
+   ===================================================================== */
+const GOAL = 45;          // minuta orë mësimi për t'i mbijetuar
+const MIN_REAL = 2.4;     // sa sekonda reale = 1 minutë klase
+const LW = 360, LH = 400; // dimensionet logjike të skenës
+const PX = 150, PY = 330; // pozicioni i nxënësit
+const BLAME_CD = 13, DODGE_CD = 0.75, DODGE_TIME = 0.42, WC_TIME = 4;
+
 const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
 
-// ---------- audio ----------
-let ac;
-function beep(f, d = .08, type = 'square', v = .06) {
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.value = f; g.gain.value = v;
-    g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d);
-    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
-  } catch (e) {}
-}
-
-// ---------- networking ----------
-let peer, conn, role = null; // 'host' | 'guest'
-const PREFIX = 'neonpong-bro-';
-const rnd = () => Array.from({length: 4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join('');
-
-function setupConn(c) {
-  conn = c;
-  c.on('open', () => {
-    $('ui').classList.add('hide');
-    if (role === 'host') resetMatch();
-    requestAnimationFrame(loop);
-  });
-  c.on('data', onData);
-  c.on('close', () => { alert('Connection lost.'); location.search = ''; });
-}
-
-$('create').onclick = () => {
-  if (typeof Peer === 'undefined') { $('menuMsg').textContent = 'Network library failed to load. Open the game from its https:// link, not the file preview.'; return; }
-  role = 'host';
-  const code = rnd();
-  peer = new Peer(PREFIX + code);
-  peer.on('open', () => {
-    $('menu').style.display = 'none'; $('waiting').style.display = 'block';
-    $('roomCode').textContent = code;
-    $('copy').onclick = () => {
-      const url = location.origin + location.pathname + '?room=' + code;
-      navigator.clipboard && navigator.clipboard.writeText(url);
-      $('copy').textContent = 'COPIED!';
-    };
-  });
-  peer.on('connection', setupConn);
-  peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); $('create').onclick(); } else $('menuMsg').textContent = 'Error: ' + e.type; });
+/* Gjendjet e Mirandës: sa shpejt rritet dyshimi / sekondë */
+const MOODS = {
+  coffee: {label: 'Miranda po pi kafen ☕',          cls: '',      rate: 0.6},
+  board:  {label: 'Po shkruan në tabelë ✍️',         cls: 'okay',  rate: 2.5},
+  turn:   {label: 'Po kthehet...⚠️',                  cls: 'warn',  rate: 3},
+  scan:   {label: 'Skanim me bisht të syrit 🤨',     cls: 'warn',  rate: 6},
+  laser:  {label: 'LASER NË SHENJË 🔴😡',            cls: 'laser', rate: 10}
 };
 
-function joinRoom(code) {
-  if (typeof Peer === 'undefined') { $('menuMsg').textContent = 'Network library failed to load. Open the game from its https:// link, not the file preview.'; return; }
-  role = 'guest';
-  $('menuMsg').textContent = 'Connecting...';
-  peer = new Peer();
-  peer.on('open', () => {
-    const c = peer.connect(PREFIX + code.toUpperCase(), {reliable: false});
-    setupConn(c);
-    setTimeout(() => { if (!c.open) $('menuMsg').textContent = 'Could not find that room.'; }, 7000);
+/* Arsyet qesharake të «Detencionit» sipas shkakut */
+const REASONS = {
+  hitChalk: ['Të ra shkumësi në ballë dhe gjithë klasa u kthye nga ti. Edhe Miranda.',
+             'Shkumësi të goditi me saktësi kirurgjikale. Miranda nuk e humb kurrë shenjën.'],
+  hitBall:  ['Një top letre të ra në kokë dhe ti bërtite «KUSH ISHTE?!» përpara gjithë klasës.',
+             'Topi i letrës fluturoi, ti e kapët, dhe Miranda të pa me topin në dorë.'],
+  hitQuiz:  ['Testi surprizë të gjeti duke fjetur me sytë hapur.',
+             'Në testin surprizë shkrove vetëm emrin dhe «Ndihmë».'],
+  blame:    ['I the fajin shokut të bankës duke e parë Mirandën drejt në sy.',
+             'E fajësove shokun, por Miranda pa gjithçka. Madje edhe nxitimin tënd.'],
+  phone:    ['Telefoni yt ra zilen me volum maksimal. Ringtone: një meme. Miranda nuk e çmoi.',
+             'Telefoni zuri në bankë dhe ekrani tregonte «Mami (23 thirrje të humbura)».'],
+  laser:    ['Laseri i Mirandës të gjeti. S\'ka shpëtim kur të shikon me atë shikim.',
+             'Miranda të pa duke qeshur me asgjë për 1.5 sekonda. Detencion i merituar.'],
+  scan:     ['Ke ngulur sytë në mur derisa të thirrën te tabela.',
+             'Skaneri i Mirandës të gjeti duke bërë fytyrën «Unë? Asnjë faj».'],
+  board:    ['Miranda ishte me shpinë nga ti, por e pa reflektimin tënd në xham.'],
+  coffee:   ['Edhe kur Miranda po pinte kafen, ti arrite të bësh zhurmë. Talent i rrallë.'],
+  dodge:    ['Dukej sikur po bëje parkour midis bankave. Miranda e vuri re.',
+             'U shmange aq dyshimtë sa edhe pema jashtë dritares të ka parë.'],
+  generic:  ['U kape duke qeshur me asgjë për 1.5 sekonda.',
+             'Tha: «Shiko këtë meme» me zë mjaft të lartë.',
+             'Miranda gjeti në fletoren tënde një vizatim të saj me brirë. Bukur, por jo për klasë.',
+             'Ke thënë «po, po» kur Miranda pyeti «Po më dëgjon?». Pyetja ishte retorike. Ti jo.',
+             'U zgjove duke shkruar «zzzzz» në fletore.']
+};
+
+/* =====================================================================
+   ZËRI (Web Audio, pa skedarë të jashtëm)
+   ===================================================================== */
+let AC = null, muted = false;
+try { muted = localStorage.getItem('miranda_mute') === '1'; } catch (e) {}
+function initAudio() {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) {}
+}
+function tone(f, d = .1, type = 'square', vol = .07, slide = null, delay = 0) {
+  if (muted || !AC) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .03);
+}
+const sfx = {
+  start() { tone(400, .1, 'square'); tone(600, .1, 'square', .07, null, .1); tone(800, .18, 'square', .07, null, .2); },
+  warn()  { tone(660, .09); tone(660, .09, 'square', .07, null, .15); },
+  laser() { tone(1000, .5, 'sawtooth', .08, 110); },
+  hit()   { tone(180, .28, 'square', .12, 50); },
+  dodge() { tone(450, .14, 'triangle', .09, 950); },
+  good()  { tone(520, .08, 'sine', .1); tone(780, .14, 'sine', .1, null, .08); },
+  bad()   { tone(320, .35, 'sawtooth', .09, 80); },
+  buzz()  { for (let i = 0; i < 6; i++) tone(120, .05, 'square', .08, null, i * .075); },
+  pass()  { tone(300, .1, 'sine', .1); tone(450, .1, 'sine', .1, null, .1); tone(700, .2, 'sine', .1, null, .2); },
+  quiz()  { tone(250, .12, 'square'); tone(200, .2, 'square', .07, null, .13); },
+  bell()  { for (let i = 0; i < 6; i++) { tone(1400, .5, 'sine', .09, null, i * .3); tone(2100, .4, 'sine', .05, null, i * .3); } },
+  over()  { [392, 370, 349, 262].forEach((f, i) => tone(f, i === 3 ? .7 : .28, 'sawtooth', .09, null, i * .3)); },
+  tick()  { tone(900, .03, 'square', .03); }
+};
+
+/* =====================================================================
+   SKENA / CANVAS
+   ===================================================================== */
+const cv = $('scene'), ctx = cv.getContext('2d');
+let CW = 0, CH = 0, dpr = 1, scale = 1, ox = 0, oy = 0;
+function resize() {
+  const r = cv.parentElement.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  CW = r.width; CH = r.height;
+  cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
+  cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
+  scale = Math.min(CW / LW, CH / LH);
+  ox = (CW - LW * scale) / 2; oy = (CH - LH * scale) / 2;
+}
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 150));
+
+/* =====================================================================
+   GJENDJA E LOJËS
+   ===================================================================== */
+let G = null, bestMin = 0;
+try { bestMin = parseInt(localStorage.getItem('miranda_best') || '0', 10) || 0; } catch (e) {}
+$('best').textContent = bestMin;
+
+function newGame() {
+  G = {
+    running: false, t: 0, anim: 0, min: 0, meter: 0, cause: 'generic',
+    mood: 'coffee', prevMood: 'coffee', moodT: 0, moodDur: 4, moodP: 0, pending: null, turnFrom: 0, scanPop: 0,
+    held: false, innocentUntil: 0, innocent: false, heldFor: 0, overactWarned: false,
+    dodgeT: 0, dodgeCD: 0, dodgeDir: -1, blameCD: 0, neighborT: 0, immune: 0, passes: 2,
+    phone: 0, phoneIn: rand(14, 20), spawnIn: 6, projectiles: [], popups: [], shake: 0, flash: 0, dodged: 0
+  };
+  ui();
+  setMood('coffee', true);
+}
+
+/* =====================================================================
+   NDËRFAQJA: banner, popup, buton
+   ===================================================================== */
+const bannerEl = $('banner');
+function banner(text, kind = '') {
+  bannerEl.className = kind; bannerEl.textContent = text;
+  void bannerEl.offsetWidth; // rinis animacionin
+  bannerEl.classList.add('show');
+}
+function popup(text, x, y, color = '#fff') {
+  G.popups.push({text, x, y, color, life: 1.4, max: 1.4});
+}
+function statusChip(m) {
+  const el = $('status');
+  el.textContent = MOODS[m].label;
+  el.className = MOODS[m].cls;
+}
+function ui() {
+  $('min').textContent = G.min;
+  $('pct').textContent = Math.round(G.meter) + '%';
+  $('mask').style.width = (100 - G.meter) + '%';
+  $('meter').classList.toggle('hot', G.meter > 75);
+  $('bInn').classList.toggle('on', G.innocent);
+  $('bDodge').querySelector('.cd').style.transform = `scaleY(${clamp(G.dodgeCD / DODGE_CD, 0, 1)})`;
+  $('bBlame').querySelector('.cd').style.transform = `scaleY(${clamp(G.blameCD / BLAME_CD, 0, 1)})`;
+  const wc = $('bWC');
+  wc.classList.toggle('off', G.passes <= 0);
+  wc.querySelector('.cd').style.transform = `scaleY(${clamp(G.immune / WC_TIME, 0, 1)})`;
+  $('wcLeft').textContent = G.immune > 0 ? 'jashtë klase...' : (G.passes > 0 ? G.passes + ' të mbetura' : 'përfundoi');
+}
+
+/* =====================================================================
+   LOGJIKA E MIRANDËS
+   ===================================================================== */
+function setMood(m, silent) {
+  G.prevMood = G.mood; G.mood = m; G.moodT = 0; G.moodP = 0;
+  const d = Math.min(1, G.t / (GOAL * MIN_REAL));
+  if (m === 'coffee') G.moodDur = rand(3.5, 6) * (1 - .3 * d);
+  if (m === 'board')  G.moodDur = rand(3, 5.5) * (1 - .25 * d);
+  if (m === 'turn')   { G.moodDur = Math.max(.6, .95 - .4 * d); G.turnFrom = G.prevMood === 'board' ? 1 : .5; }
+  if (m === 'scan')   G.moodDur = rand(2.2, 3.4);
+  if (m === 'laser')  G.moodDur = rand(1.5, 2.3);
+  statusChip(m);
+  if (silent || !G.running) return;
+  if (m === 'turn')  { banner('MIRANDA PO KTHEHET!', 'danger'); sfx.warn(); }
+  if (m === 'scan')  { popup('👀', PX, 285, '#ffd23f'); sfx.tick(); }
+  if (m === 'laser') { banner('LASER NË SHENJË!', 'danger'); sfx.laser(); popup('???', 180, 80, '#ff3b4e'); }
+}
+function nextMood() {
+  if (G.pending) { const p = G.pending; G.pending = null; setMood(p); return; }
+  const d = Math.min(1, G.t / (GOAL * MIN_REAL));
+  const w = {coffee: 3.2 - 2 * d, board: 3, scan: 1.4 + 2 * d, laser: .35 + 2 * d};
+  delete w[G.mood];
+  let sum = 0; for (const k in w) sum += w[k];
+  let r = Math.random() * sum, choice = 'board';
+  for (const k in w) { r -= w[k]; if (r <= 0) { choice = k; break; } }
+  if (choice === 'scan' || choice === 'laser') { G.pending = choice; setMood('turn'); }
+  else setMood(choice);
+}
+
+/* =====================================================================
+   VEPRIMET E LOJTARIT
+   ===================================================================== */
+function addMeter(v, cause) {
+  if (v > 0 && G.immune > 0) return;
+  G.meter = clamp(G.meter + v, 0, 100);
+  if (v > 0 && cause) G.cause = cause;
+  if (G.meter >= 100) endGame(false);
+}
+function doDodge() {
+  if (!G.running || G.dodgeCD > 0 || G.immune > 0) return;
+  G.dodgeCD = DODGE_CD; G.dodgeT = DODGE_TIME; G.dodgeDir *= -1; G.innocentUntil = 0;
+  sfx.dodge();
+  // lëvizja e menjëhershme është e dyshimtë kur Miranda po shikon
+  if (G.mood === 'scan')  { addMeter(5, 'dodge'); popup('+5% LËVIZJE!', PX, 285, '#ff8a3d'); }
+  if (G.mood === 'laser') { addMeter(9, 'dodge'); popup('+9% LËVIZJE E ASHPËR!', PX, 285, '#ff3b4e'); }
+  if (G.mood === 'turn')  { addMeter(3, 'dodge'); }
+}
+function doBlame() {
+  if (!G.running || G.blameCD > 0 || G.immune > 0) return;
+  G.blameCD = BLAME_CD; G.neighborT = 1.6; G.innocentUntil = 0;
+  const m = G.mood;
+  if (m === 'laser') {
+    addMeter(25, 'blame'); sfx.bad(); G.shake = 12;
+    banner('FAJËSIM I DËSHTUAR!', 'danger'); popup('+25% ISHTE GABIM!', 230, 285, '#ff3b4e');
+  } else {
+    const drop = {coffee: 15, board: 22, turn: 8, scan: 35}[m];
+    addMeter(-drop); sfx.good();
+    banner(m === 'scan' ? 'SHOKU E MORI FAJIN!' : 'ISHTE ATA!', 'good');
+    popup('-' + drop + '% 😈', 230, 285, '#35d07f');
+  }
+}
+function doWC() {
+  if (!G.running || G.passes <= 0 || G.immune > 0) return;
+  G.passes--; G.immune = WC_TIME; G.innocentUntil = 0;
+  addMeter(-10); sfx.pass();
+  banner('LEJE PËR WC ✅', 'good'); popup('-10% 🚽', PX, 285, '#b58cff');
+}
+
+/* Predhat: shkumësi, topi i letrës, testi surprizë */
+const PROJ = {
+  chalk: {emoji: '✏️', dur: 1.25, dmg: 12, cause: 'hitChalk', text: 'SHKUMËSI NË ARAJË!', hit: '+12% SHKUMËS!', from: 'teacher'},
+  ball:  {emoji: '🧻', dur: 1.45, dmg: 9,  cause: 'hitBall',  text: 'TOP LETRE NË ORBITË!', hit: '+9% TOP LETRE!', from: 'class'},
+  quiz:  {emoji: '📝', dur: 1.1,  dmg: 18, cause: 'hitQuiz',  text: 'TESTI SURPRIZË!', hit: '+18% TEST!', from: 'teacher'}
+};
+function spawnProjectile() {
+  const type = pick(['chalk', 'chalk', 'ball', 'ball', 'quiz']), P = PROJ[type];
+  let x0, y0;
+  if (P.from === 'teacher') { x0 = 205; y0 = 190; }
+  else { x0 = pick([40, 110, 250, 320]); y0 = 262; }
+  G.projectiles.push({type, x0, y0, t: 0, dur: P.dur * (1 - .15 * Math.min(1, G.t / 100)), rot: rand(-3, 3)});
+  banner(P.text, type === 'quiz' ? 'danger' : '');
+  if (type === 'quiz') sfx.quiz(); else sfx.warn();
+}
+function hitProjectile(p) {
+  const P = PROJ[p.type];
+  if (G.immune > 0) { popup('SKA PUNË 🚽', PX, 290, '#b58cff'); return; }
+  if (G.dodgeT > 0) {
+    G.dodged++; G.meter = Math.max(0, G.meter - 3); sfx.good();
+    popup('U SHMANG! -3%', PX, 285, '#35d07f'); return;
+  }
+  addMeter(P.dmg, P.cause); sfx.hit(); G.shake = 12; G.flash = .3;
+  popup(P.hit, PX, 285, '#ff3b4e');
+}
+
+/* =====================================================================
+   PËRDITËSIMI
+   ===================================================================== */
+function update(dt) {
+  G.t += dt; G.anim += dt;
+  const d = Math.min(1, G.t / (GOAL * MIN_REAL));
+
+  // minutat
+  const m = Math.floor(G.t / MIN_REAL);
+  if (m !== G.min) {
+    G.min = m;
+    if (m >= GOAL) { endGame(true); return; }
+    if (m === GOAL - 5) banner('ZILJA PO AFROHET! 5 MINUTA!', 'good');
+    if (m === 20) banner('GJYSMA E ORËS!', 'good');
+  }
+
+  // kohëmatësit
+  G.dodgeT = Math.max(0, G.dodgeT - dt);
+  G.dodgeCD = Math.max(0, G.dodgeCD - dt);
+  G.blameCD = Math.max(0, G.blameCD - dt);
+  G.neighborT = Math.max(0, G.neighborT - dt);
+  G.immune = Math.max(0, G.immune - dt);
+  G.shake = Math.max(0, G.shake - dt * 30);
+  G.flash = Math.max(0, G.flash - dt);
+
+  // gjendja e Mirandës
+  G.moodT += dt; G.moodP = Math.min(1, G.moodT / G.moodDur);
+  if (G.moodT >= G.moodDur) nextMood();
+  if (G.mood === 'scan') {
+    G.scanPop -= dt;
+    if (G.scanPop <= 0) { G.scanPop = .9; popup(pick(['???', '🤨', '👀']), rand(150, 210), 70, '#ffd23f'); }
+  }
+
+  // «Bëj të pafajshëm»: mbajtur ose prekur kohët e fundit
+  const wantInnocent = G.held || G.t < G.innocentUntil;
+  G.innocent = wantInnocent && G.dodgeT <= 0 && G.immune <= 0;
+  if (G.innocent) G.heldFor += dt; else G.heldFor = Math.max(0, G.heldFor - dt * 1.5);
+  const overact = G.heldFor > 5;
+  if (overact && !G.overactWarned) { G.overactWarned = true; popup('E KE TEPRUAR PAFAJËSINË 🤨', PX, 285, '#ffd23f'); }
+  if (G.heldFor < 1) G.overactWarned = false;
+
+  // dyshimi
+  let rate = MOODS[G.mood].rate * (1 + .35 * d);
+  if (G.innocent) rate -= overact ? 3 : 7;
+  if (G.immune > 0) rate = Math.min(rate, -3);
+  if (rate !== 0) addMeter(rate * dt, G.mood);
+  if (!G.running) return;
+
+  // ngjarja e telefonit
+  G.phoneIn -= dt;
+  if (G.phoneIn <= 0 && G.phone <= 0 && G.immune <= 0) {
+    G.phone = 1.5; G.phoneIn = rand(14, 24) * (1 - .35 * d);
+    banner('TELEFONI ZURI NË BANKË!', 'danger'); sfx.buzz();
+  }
+  if (G.phone > 0) {
+    G.phone -= dt;
+    if (G.innocent) { G.phone = 0; popup('FSHEHUR ✅', PX, 285, '#35d07f'); sfx.good(); }
+    else if (G.phone <= 0) { addMeter(11, 'phone'); popup('+11% TELEFONI!', PX, 285, '#ff3b4e'); G.shake = 8; sfx.bad(); }
+  }
+  if (!G.running) return;
+
+  // predhat
+  G.spawnIn -= dt;
+  if (G.spawnIn <= 0 && G.immune <= 0) {
+    spawnProjectile();
+    G.spawnIn = rand(2.8, 4.8) * (1 - .45 * d);
+  }
+  for (let i = G.projectiles.length - 1; i >= 0; i--) {
+    const p = G.projectiles[i];
+    p.t += dt;
+    if (p.t >= p.dur) { G.projectiles.splice(i, 1); hitProjectile(p); if (!G.running) return; }
+  }
+
+  // popup-et
+  for (let i = G.popups.length - 1; i >= 0; i--) {
+    const p = G.popups[i]; p.life -= dt; p.y -= 26 * dt;
+    if (p.life <= 0) G.popups.splice(i, 1);
+  }
+  ui();
+}
+
+/* =====================================================================
+   FUND I LOJËS
+   ===================================================================== */
+function endGame(won) {
+  if (!G.running) return;
+  G.running = false;
+  G.held = false;
+  ui();
+  const mins = won ? GOAL : G.min;
+  let isBest = false;
+  if (mins > bestMin) {
+    bestMin = mins; isBest = true;
+    try { localStorage.setItem('miranda_best', String(bestMin)); } catch (e) {}
+    $('best').textContent = bestMin;
+  }
+  if (won) {
+    sfx.bell();
+    $('oEmoji').textContent = '🔔🎉';
+    $('oTitle').textContent = 'ZILJA RA!';
+    $('oReason').textContent = 'Mbijetove 45 minuta. Miranda nuk e di çfarë ndodhi, por e di që diçka ndodhi.';
+  } else {
+    sfx.over();
+    const pool = (REASONS[G.cause] || []).slice();
+    if (Math.random() < .35 || !pool.length) pool.push(...REASONS.generic);
+    $('oEmoji').textContent = pick(['🚨', '😬', '🫠', '📢']);
+    $('oTitle').textContent = 'DETENCION! Miranda të kapi';
+    $('oReason').textContent = pick(pool);
+  }
+  $('oStat').textContent = `Minuta të mbijetuara: ${mins}/${GOAL} · Shmangie: ${G.dodged}` + (isBest ? ' · 🎉 REKORD I RI!' : ` · 🏆 Rekord: ${bestMin}`);
+  setTimeout(() => $('over').classList.remove('hide'), won ? 300 : 700);
+}
+function startGame() {
+  initAudio();
+  newGame();
+  G.running = true;
+  $('start').classList.add('hide');
+  $('over').classList.add('hide');
+  sfx.start();
+  banner('ZILJA RA, FILLON ORA!', 'good');
+  ui();
+}
+
+/* =====================================================================
+   VizATIMI
+   ===================================================================== */
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const ease = t => t * t * (3 - 2 * t);
+function emoji(ch, x, y, size, rot = 0, alpha = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha;
+  ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(ch, 0, 0); ctx.restore();
+}
+
+function drawRoom() {
+  // mur + dysheme
+  const wall = ctx.createLinearGradient(0, -400, 0, 170);
+  wall.addColorStop(0, '#3a2d6b'); wall.addColorStop(1, '#5a4a9a');
+  ctx.fillStyle = wall; ctx.fillRect(-1200, -1200, 2800, 1370);
+  const floor = ctx.createLinearGradient(0, 170, 0, 600);
+  floor.addColorStop(0, '#9b6a3f'); floor.addColorStop(1, '#6b4426');
+  ctx.fillStyle = floor; ctx.fillRect(-1200, 170, 2800, 1400);
+  ctx.strokeStyle = '#00000022'; ctx.lineWidth = 1;
+  for (let y = 190; y < 420; y += 26) { ctx.beginPath(); ctx.moveTo(-1200, y); ctx.lineTo(1600, y); ctx.stroke(); }
+
+  // tabela
+  ctx.fillStyle = '#7a4b25'; rr(22, 12, 316, 150, 8); ctx.fill();
+  ctx.fillStyle = '#1f5a45'; rr(30, 20, 300, 134, 5); ctx.fill();
+  ctx.fillStyle = '#e8f5ee'; ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.globalAlpha = .85;
+  ctx.fillText('TESTI NESËR!!!', 40, 46);
+  ctx.fillText('2x + 7 = ???', 40, 68);
+  ctx.font = '12px system-ui'; ctx.textAlign = 'right'; ctx.fillText('Mos fliste. Mos qesh.', 322, 146); ctx.textAlign = 'left';
+  ctx.globalAlpha = 1;
+  // ora
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(312, 38, 14, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.stroke();
+  const ang = (G.t / MIN_REAL) / GOAL * Math.PI * 2;
+  ctx.beginPath(); ctx.moveTo(312, 38); ctx.lineTo(312 + Math.sin(ang) * 9, 38 - Math.cos(ang) * 9); ctx.stroke();
+}
+
+function drawClassmates() {
+  const xs = [50, 125, 235, 310], faces = ['😴', '🤓', '😎', '🥱'];
+  xs.forEach((x, i) => {
+    ctx.fillStyle = '#5b3a1e'; rr(x - 28, 280, 56, 16, 4); ctx.fill();
+    emoji(faces[i], x, 262 + Math.sin(G.anim * 2 + i) * 1.5, 30, 0, .9);
   });
-  peer.on('error', e => $('menuMsg').textContent = 'Error: ' + e.type);
-}
-$('join').onclick = () => { const v = $('codeIn').value.trim(); if (v.length === 4) joinRoom(v); else $('menuMsg').textContent = 'Enter the 4-letter code.'; };
-const q = new URLSearchParams(location.search).get('room');
-if (q) { $('codeIn').value = q.slice(0, 4); }
-
-// ---------- game state ----------
-let S; // shared state used for rendering
-let ball, lp, rp, score, phase, countdown, speed, events = [], rematchFlags = {};
-let myY = H / 2 - PH / 2, keyDir = 0;
-
-function resetMatch() {
-  score = [0, 0]; lp = H / 2 - PH / 2; rp = lp; serve(Math.random() < .5 ? 1 : -1); rematchFlags = {};
-}
-function serve(dir) {
-  ball = {x: W / 2, y: H / 2, vx: 0, vy: 0, dir};
-  speed = 380; phase = 'count'; countdown = 2.5;
-}
-function launch() {
-  const a = (Math.random() * .6 - .3);
-  ball.vx = Math.cos(a) * speed * ball.dir; ball.vy = Math.sin(a) * speed; phase = 'play';
 }
 
-function step(dt) {
-  // my paddle (host = left)
-  if (keyDir) myY += keyDir * 520 * dt;
-  myY = Math.max(0, Math.min(H - PH, myY));
-  lp = myY;
+function mug(x, y) {
+  ctx.fillStyle = '#fff'; rr(x - 8, y - 9, 16, 18, 3); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 9, y, 5, -1.3, 1.3); ctx.stroke();
+  ctx.fillStyle = '#6b3a1a'; ctx.fillRect(x - 6, y - 7, 12, 4);
+  ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 2;
+  for (let i = 0; i < 2; i++) {
+    ctx.beginPath(); const sx = x - 3 + i * 6;
+    ctx.moveTo(sx, y - 10);
+    ctx.quadraticCurveTo(sx + Math.sin(G.anim * 3 + i) * 5, y - 18, sx, y - 26); ctx.stroke();
+  }
+}
 
-  if (phase === 'count') {
-    const prev = Math.ceil(countdown);
-    countdown -= dt;
-    if (Math.ceil(countdown) !== prev && countdown > 0) events.push(['tick']);
-    if (countdown <= 0) { launch(); events.push(['go']); }
+function drawFace(m, x, y) {
+  const A = G.anim;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#2b1b12'; ctx.fillStyle = '#2b1b12'; ctx.lineWidth = 2.5;
+  const ex = [x - 11, x + 11], ey = y - 2;
+  if (m === 'coffee') {
+    ex.forEach(e => { ctx.beginPath(); ctx.arc(e, ey + 2, 4.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); });
+    ctx.beginPath(); ctx.arc(x, y + 9, 7, .1 * Math.PI, .9 * Math.PI); ctx.stroke();
+    ctx.fillStyle = '#ff9aa855'; ex.forEach(e => { ctx.beginPath(); ctx.arc(e, ey + 9, 5, 0, 7); ctx.fill(); });
+  } else if (m === 'turn') {
+    ex.forEach(e => {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(e, ey, 5.5, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2b1b12'; ctx.beginPath(); ctx.arc(e + 1, ey + 1, 2.2, 0, 7); ctx.fill();
+    });
+    ctx.beginPath(); ctx.moveTo(x - 17, ey - 10); ctx.lineTo(x - 6, ey - 12); ctx.moveTo(x + 6, ey - 12); ctx.lineTo(x + 17, ey - 10); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y + 14, 3.5, 0, 7); ctx.stroke();
+  } else if (m === 'scan') {
+    const px = Math.sin(A * 1.8) * 3;
+    ex.forEach(e => {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(e, ey + 1, 5.5, 3.4, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2b1b12'; ctx.beginPath(); ctx.arc(e + px, ey + 1, 2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(e - 6.5, ey - 2); ctx.lineTo(e + 6.5, ey - 2); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(x - 18, ey - 7); ctx.lineTo(x - 5, ey - 7); ctx.moveTo(x + 5, ey - 14); ctx.lineTo(x + 18, ey - 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 6, y + 13); ctx.lineTo(x + 6, y + 12); ctx.stroke();
+  } else if (m === 'laser') {
+    ctx.shadowColor = '#ff2040'; ctx.shadowBlur = 14;
+    ex.forEach(e => {
+      ctx.fillStyle = '#ff2040'; ctx.beginPath(); ctx.arc(e, ey, 4.5 + Math.sin(A * 30) * .6, 0, 7); ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.moveTo(x - 19, ey - 11); ctx.lineTo(x - 5, ey - 5); ctx.moveTo(x + 5, ey - 5); ctx.lineTo(x + 19, ey - 11); ctx.stroke();
+    ctx.fillStyle = '#fff'; rr(x - 8, y + 9, 16, 8, 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 8, y + 13); ctx.lineTo(x + 8, y + 13); ctx.stroke();
+  }
+  // syzet
+  ctx.strokeStyle = '#1d1d26'; ctx.lineWidth = 2;
+  ex.forEach(e => { ctx.beginPath(); ctx.arc(e, ey, 9, 0, 7); ctx.stroke(); });
+  ctx.beginPath(); ctx.moveTo(x - 2, ey); ctx.lineTo(x + 2, ey); ctx.stroke();
+}
+
+function drawTeacher() {
+  const m = G.mood, hx = 180, hy = 124;
+  let turn = 0;
+  if (m === 'board') turn = 1;
+  else if (m === 'turn') turn = G.turnFrom * (1 - ease(G.moodP));
+  const sh = -turn * 16;
+
+  // tavolina e mësueses
+  ctx.fillStyle = '#5b3a1e'; rr(252, 196, 90, 46, 6); ctx.fill();
+  ctx.fillStyle = '#7a4b25'; rr(252, 192, 90, 10, 4); ctx.fill();
+  emoji('🍎', 268, 184, 18);
+  if (m !== 'coffee') mug(318, 184);
+
+  // trupi
+  ctx.fillStyle = '#7a45c9';
+  ctx.beginPath(); ctx.moveTo(136, 266); ctx.lineTo(144, 172); ctx.quadraticCurveTo(180, 158, 216, 172); ctx.lineTo(224, 266); ctx.closePath(); ctx.fill();
+  if (turn < .6) { ctx.fillStyle = '#f4ecff'; ctx.beginPath(); ctx.moveTo(168, 166); ctx.lineTo(192, 166); ctx.lineTo(180, 198); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = '#ffd23f'; rr(194, 204, 18, 9, 2); ctx.fill();
+
+  // krahët
+  ctx.strokeStyle = '#7a45c9'; ctx.lineWidth = 13; ctx.lineCap = 'round';
+  if (m === 'board') {
+    const cx = 108 + Math.sin(G.anim * 9) * 9, cy = 92 + Math.cos(G.anim * 7) * 4;
+    ctx.beginPath(); ctx.moveTo(146, 184); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx - 2, cy - 2, 3.5, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff88';
+    for (let i = 0; i < 3; i++) ctx.fillRect(cx - 6 + Math.random() * 12, cy + 4 + Math.random() * 14, 2, 2);
+  } else {
+    ctx.beginPath(); ctx.moveTo(146, 184); ctx.lineTo(138, 236); ctx.stroke();
+  }
+  if (m === 'coffee') {
+    ctx.beginPath(); ctx.moveTo(214, 184); ctx.lineTo(206, 206); ctx.stroke();
+    mug(208, 202);
+  } else {
+    ctx.beginPath(); ctx.moveTo(214, 184); ctx.lineTo(222, 236); ctx.stroke();
+  }
+
+  // koka
+  ctx.fillStyle = '#f0bd94'; ctx.beginPath(); ctx.arc(hx, hy, 30, 0, 7); ctx.fill();
+  if (turn < .75) {
+    ctx.save(); ctx.globalAlpha = 1 - Math.max(0, (turn - .3) / .45);
+    drawFace(m === 'board' ? 'turn' : m, hx + sh, hy);
+    ctx.restore();
+  }
+  ctx.fillStyle = '#3a2216';
+  ctx.beginPath(); ctx.arc(hx, hy, 31, Math.PI * 1.0, Math.PI * 2.0); ctx.fill();
+  if (turn > .3) { ctx.globalAlpha = Math.min(1, (turn - .3) / .5); ctx.beginPath(); ctx.arc(hx, hy, 31, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  ctx.beginPath(); ctx.arc(hx, hy - 33, 11, 0, 7); ctx.fill();
+
+  // «Miranda»
+  ctx.fillStyle = '#ffffffcc'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Znj. MIRANDA', 297, 226);
+}
+
+function drawScanCone() {
+  const a = Math.PI / 2 + Math.sin(G.anim * 1.8) * .7;
+  const g = ctx.createRadialGradient(180, 130, 10, 180, 130, 290);
+  g.addColorStop(0, 'rgba(255,235,90,.38)'); g.addColorStop(1, 'rgba(255,235,90,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(180, 130);
+  ctx.arc(180, 130, 290, a - .3, a + .3); ctx.closePath(); ctx.fill();
+}
+
+function drawPlayerArea() {
+  const bath = G.immune > 0;
+  // bankat
+  ctx.fillStyle = '#6b4220'; rr(92, 350, 116, 38, 8); ctx.fill();
+  ctx.fillStyle = '#8a5a2e'; rr(92, 346, 116, 10, 5); ctx.fill();
+  ctx.fillStyle = '#6b4220'; rr(222, 350, 100, 38, 8); ctx.fill();
+  ctx.fillStyle = '#8a5a2e'; rr(222, 346, 100, 10, 5); ctx.fill();
+
+  // shoku
+  const blamed = G.neighborT > 0;
+  ctx.fillStyle = '#3aa56a'; rr(252, 326, 40, 26, 10); ctx.fill();
+  emoji(blamed ? '😨' : '🤓', 272, 312 + (blamed ? Math.sin(G.anim * 40) * 1.5 : 0), 40);
+  if (blamed) { ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Unë?!', 272, 282); }
+
+  // nxënësi
+  if (bath) {
+    ctx.fillStyle = '#ffffffcc'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('🚽 Jashtë klase', PX, 322);
     return;
   }
-  if (phase !== 'play') return;
-
-  ball.x += ball.vx * dt; ball.y += ball.vy * dt;
-  if (ball.y < BR) { ball.y = BR; ball.vy *= -1; events.push(['wall', ball.x, ball.y]); }
-  if (ball.y > H - BR) { ball.y = H - BR; ball.vy *= -1; events.push(['wall', ball.x, ball.y]); }
-
-  // paddles
-  const hitPaddle = (px, py, side) => {
-    const inX = side < 0 ? (ball.x - BR < px + PW && ball.x > px) : (ball.x + BR > px && ball.x < px + PW);
-    if (inX && ball.y > py - BR && ball.y < py + PH + BR && Math.sign(ball.vx) === side) {
-      const rel = (ball.y - (py + PH / 2)) / (PH / 2);
-      speed = Math.min(950, speed * 1.06);
-      const ang = rel * 1.0;
-      ball.vx = -side * Math.cos(ang) * speed; ball.vy = Math.sin(ang) * speed;
-      ball.x = side < 0 ? px + PW + BR : px - BR;
-      events.push(['hit', ball.x, ball.y, side]);
-    }
-  };
-  hitPaddle(24, lp, -1);
-  hitPaddle(W - 24 - PW, rp, 1);
-
-  if (ball.x < -20 || ball.x > W + 20) {
-    const scorer = ball.x < 0 ? 1 : 0;
-    score[scorer]++;
-    events.push(['score', ball.x < 0 ? 0 : W, ball.y, scorer]);
-    if (score[scorer] >= WIN) { phase = 'over'; ball.vx = ball.vy = 0; }
-    else serve(scorer === 0 ? 1 : -1); // loser receives... serve toward the one who lost
-    if (phase !== 'over') ball.dir = scorer === 0 ? 1 : -1;
+  let off = 0;
+  if (G.dodgeT > 0) off = G.dodgeDir * 46 * Math.sin((1 - G.dodgeT / DODGE_TIME) * Math.PI);
+  const x = PX + off;
+  ctx.fillStyle = '#3b7bd8'; rr(x - 22, 326, 44, 28, 11); ctx.fill();
+  let face = '😐';
+  if (G.innocent) face = '😇';
+  else if (G.dodgeT > 0) face = '😲';
+  else if (G.flash > 0) face = '🤕';
+  else if (G.phone > 0) face = '😰';
+  else if (G.mood === 'laser') face = '😨';
+  else if (G.neighborT > 0) face = '😏';
+  emoji(face, x, 312, 46);
+  // fletorja + lapsi
+  if (G.innocent) {
+    ctx.fillStyle = '#fff'; rr(x - 18, 340, 36, 12, 2); ctx.fill();
+    ctx.fillStyle = '#3b7bd8'; ctx.fillRect(x - 14, 344 + Math.sin(G.anim * 10) * 1.2, 24, 1.6);
+    emoji('✏️', x + 12 + Math.sin(G.anim * 10) * 3, 342, 14);
+  }
+  // telefoni që dridhet
+  if (G.phone > 0) {
+    emoji('📱', 176 + Math.sin(G.anim * 80) * 2.5, 346, 20);
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(176, 346, 14 + (G.anim * 40 % 8), -2.5, -.6); ctx.stroke();
   }
 }
 
-function snapshot() {
-  return {b: [ball.x, ball.y], l: lp, r: rp, s: score, p: phase, c: countdown, e: events};
+function drawLasers() {
+  const hx = 180, hy = 122, tx = PX + (G.dodgeT > 0 ? G.dodgeDir * 46 * Math.sin((1 - G.dodgeT / DODGE_TIME) * Math.PI) : 0), ty = 308;
+  if (G.immune > 0) return;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.globalAlpha = .55 + .45 * Math.sin(G.anim * 50);
+  ctx.shadowColor = '#ff2040'; ctx.shadowBlur = 16;
+  ctx.strokeStyle = '#ff3b4e'; ctx.lineWidth = 4;
+  [-11, 11].forEach(dx => { ctx.beginPath(); ctx.moveTo(hx + dx, hy - 2); ctx.lineTo(tx, ty); ctx.stroke(); });
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+  [-11, 11].forEach(dx => { ctx.beginPath(); ctx.moveTo(hx + dx, hy - 2); ctx.lineTo(tx, ty); ctx.stroke(); });
+  ctx.restore();
+  ctx.strokeStyle = '#ff3b4e'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(tx, ty, 26 + Math.sin(G.anim * 14) * 3, 0, 7); ctx.stroke();
 }
 
-function onData(d) {
-  if (role === 'host') {
-    if (d.y !== undefined) rp = Math.max(0, Math.min(H - PH, d.y));
-    if (d.rematch) { resetMatch(); }
-  } else {
-    S = d;
-    for (const e of d.e) fx(e);
+function drawProjectiles() {
+  for (const p of G.projectiles) {
+    const u = p.t / p.dur, e = u * u * .4 + u * .6;
+    const x = lerp(p.x0, PX, e), y = lerp(p.y0, 305, e) - Math.sin(Math.PI * u) * 30;
+    ctx.fillStyle = '#00000033'; ctx.beginPath(); ctx.ellipse(x, lerp(p.y0 + 20, 350, e), 6 + 10 * u, 3 + 4 * u, 0, 0, 7); ctx.fill();
+    emoji(PROJ[p.type].emoji, x, y, 16 + 34 * u, p.rot * u * 3);
+    if (u > .5 && Math.floor(G.anim * 12) % 2 === 0) emoji('❗', PX, 268, 26);
   }
 }
 
-// ---------- effects ----------
-const parts = [], trail = [];
-let shake = 0, flash = 0;
-function burst(x, y, color, n = 22, sp = 300) {
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * 6.283, s = Math.random() * sp + 40;
-    parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color});
-  }
-}
-function fx(e) {
-  const [t, x, y, extra] = e;
-  if (t === 'hit') { burst(x, y, extra < 0 ? '#00e5ff' : '#ff2bd6'); shake = 6; beep(extra < 0 ? 520 : 620, .09); }
-  else if (t === 'wall') { burst(x, y, '#ffffff', 8, 150); beep(300, .05, 'triangle'); }
-  else if (t === 'score') { burst(x, y, extra === 0 ? '#00e5ff' : '#ff2bd6', 70, 520); shake = 18; flash = 1; beep(140, .35, 'sawtooth', .09); }
-  else if (t === 'tick') beep(440, .08, 'sine', .08);
-  else if (t === 'go') beep(880, .2, 'sine', .09);
-}
-
-// ---------- input ----------
-function setMouseY(clientY) {
-  const r = cv.getBoundingClientRect();
-  myY = (clientY - r.top) / r.height * H - PH / 2;
-}
-addEventListener('mousemove', e => { setMouseY(e.clientY); });
-addEventListener('touchmove', e => { setMouseY(e.touches[0].clientY); }, {passive: true});
-addEventListener('touchstart', e => { setMouseY(e.touches[0].clientY); }, {passive: true});
-addEventListener('keydown', e => {
-  if (e.key === 'ArrowUp' || e.key === 'w') keyDir = -1;
-  if (e.key === 'ArrowDown' || e.key === 's') keyDir = 1;
-});
-addEventListener('keyup', e => {
-  if (['ArrowUp', 'w', 'ArrowDown', 's'].includes(e.key)) keyDir = 0;
-});
-cv.addEventListener('click', () => {
-  if (S && S.p === 'over') { if (role === 'host') resetMatch(); else conn.send({rematch: 1}); }
-});
-
-// ---------- render ----------
-function glowRect(x, y, w, h, color) {
-  ctx.shadowColor = color; ctx.shadowBlur = 24; ctx.fillStyle = color;
-  ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill(); ctx.shadowBlur = 0;
-}
-function render(dt) {
-  const s = S; if (!s) return;
-  ctx.save();
-  if (shake > 0) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .88; if (shake < .3) shake = 0; }
-  ctx.fillStyle = 'rgba(7,8,24,.35)'; ctx.fillRect(-20, -20, W + 40, H + 40);
-
-  // grid
-  ctx.strokeStyle = '#ffffff08'; ctx.lineWidth = 1;
-  for (let x = 0; x <= W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  for (let y = 0; y <= H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-  ctx.setLineDash([10, 14]); ctx.strokeStyle = '#ffffff30'; ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
-
-  // score
-  ctx.font = '900 80px system-ui'; ctx.textAlign = 'center';
-  ctx.fillStyle = '#00e5ff55'; ctx.fillText(s.s[0], W / 2 - 90, 90);
-  ctx.fillStyle = '#ff2bd655'; ctx.fillText(s.s[1], W / 2 + 90, 90);
-
-  // trail
-  trail.push([s.b[0], s.b[1]]); if (trail.length > 18) trail.shift();
-  trail.forEach((t, i) => { ctx.fillStyle = `rgba(255,255,255,${i / trail.length * .25})`; ctx.beginPath(); ctx.arc(t[0], t[1], BR * (i / trail.length), 0, 6.283); ctx.fill(); });
-
-  // paddles + ball
-  glowRect(24, s.l, PW, PH, '#00e5ff');
-  glowRect(W - 24 - PW, s.r, PW, PH, '#ff2bd6');
-  if (s.p !== 'over') {
-    ctx.shadowColor = '#fff'; ctx.shadowBlur = 26; ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(s.b[0], s.b[1], BR, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
-  }
-
-  // particles
-  for (let i = parts.length - 1; i >= 0; i--) {
-    const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .97; p.vy *= .97; p.life -= dt * 1.6;
-    if (p.life <= 0) { parts.splice(i, 1); continue; }
-    ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 3, 3);
+function drawPopups() {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = '900 15px system-ui'; ctx.lineJoin = 'round';
+  for (const p of G.popups) {
+    ctx.globalAlpha = clamp(p.life / .5, 0, 1);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText(p.text, clamp(p.x, 70, 290), p.y);
+    ctx.fillStyle = p.color; ctx.fillText(p.text, clamp(p.x, 70, 290), p.y);
   }
   ctx.globalAlpha = 1;
-
-  if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * .18})`; ctx.fillRect(0, 0, W, H); flash -= dt * 3; }
-
-  // overlays
-  ctx.textAlign = 'center';
-  if (s.p === 'count') {
-    ctx.font = '900 120px system-ui'; ctx.fillStyle = '#ffffffcc'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 30;
-    ctx.fillText(Math.max(1, Math.ceil(s.c)), W / 2, H / 2 + 40); ctx.shadowBlur = 0;
-    ctx.font = '700 16px system-ui'; ctx.fillStyle = '#ffffff88';
-    ctx.fillText(role === 'host' ? 'YOU: CYAN (LEFT)' : 'YOU: PINK (RIGHT)', W / 2, H - 24);
-  }
-  if (s.p === 'over') {
-    const hostWon = s.s[0] > s.s[1], iWon = (role === 'host') === hostWon;
-    ctx.fillStyle = '#05060fcc'; ctx.fillRect(0, 0, W, H);
-    ctx.font = '900 72px system-ui'; ctx.fillStyle = iWon ? '#00ff9d' : '#ff4d6d';
-    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 30; ctx.fillText(iWon ? 'YOU WIN!' : 'YOU LOSE', W / 2, H / 2 - 10); ctx.shadowBlur = 0;
-    ctx.font = '700 22px system-ui'; ctx.fillStyle = '#fff'; ctx.fillText(`${s.s[0]} – ${s.s[1]}   ·   click for rematch`, W / 2, H / 2 + 40);
-  }
-  ctx.restore();
 }
 
-// ---------- main loop ----------
+function render() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, CW, CH);
+  if (!G) return;
+  ctx.save();
+  const sx = G.shake > 0 ? (Math.random() - .5) * G.shake : 0, sy = G.shake > 0 ? (Math.random() - .5) * G.shake : 0;
+  ctx.translate(ox + sx * scale, oy + sy * scale); ctx.scale(scale, scale);
+  drawRoom();
+  drawClassmates();
+  drawTeacher();
+  if (G.mood === 'scan') drawScanCone();
+  drawPlayerArea();
+  if (G.mood === 'laser') drawLasers();
+  drawProjectiles();
+  drawPopups();
+  ctx.restore();
+
+  // vinjeta e rrezikut
+  const danger = Math.max(G.meter - 55, 0) / 45 + (G.flash > 0 ? .4 : 0);
+  if (danger > 0) {
+    const g = ctx.createRadialGradient(CW / 2, CH / 2, Math.min(CW, CH) * .25, CW / 2, CH / 2, Math.max(CW, CH) * .75);
+    g.addColorStop(0, 'rgba(255,0,40,0)'); g.addColorStop(1, `rgba(255,0,40,${clamp(danger, 0, 1) * .55})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+  }
+}
+
+/* =====================================================================
+   CIKLI KRYESOR
+   ===================================================================== */
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (role === 'host') {
-    step(dt);
-    const snap = snapshot();
-    S = snap;
-    if (conn && conn.open) conn.send(snap);
-    for (const e of events) fx(e);
-    events = [];
-  } else {
-    if (keyDir) myY += keyDir * 520 * dt;
-    myY = Math.max(0, Math.min(H - PH, myY));
-    if (conn && conn.open) conn.send({y: myY});
+  if (G) {
+    if (G.running && !document.hidden) update(dt);
+    else G.anim += dt; // animacione edhe në meny
+    render();
   }
-  render(dt);
   requestAnimationFrame(loop);
 }
+
+/* =====================================================================
+   KONTROLLET
+   ===================================================================== */
+function bindHold(el, onDown, onUp) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {} onDown(); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, onUp));
+}
+function innocentDown() { initAudio(); if (G) { G.held = true; } }
+function innocentUp() { if (G) { G.held = false; G.innocentUntil = G.t + .5; } } // edhe një prekje e shkurtër funksionon
+bindHold($('bInn'), innocentDown, innocentUp);
+$('bDodge').addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); doDodge(); });
+$('bBlame').addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); doBlame(); });
+$('bWC').addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); doWC(); });
+
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if ((k === 'enter') && G && !G.running) { startGame(); return; }
+  if (!G || !G.running) return;
+  if (k === ' ' || k === 'a') { e.preventDefault(); innocentDown(); }
+  else if (k === 's' || k === 'arrowdown') { e.preventDefault(); doDodge(); }
+  else if (k === 'd') doBlame();
+  else if (k === 'f') doWC();
+});
+addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (k === ' ' || k === 'a') innocentUp();
+});
+
+$('mute').addEventListener('click', () => {
+  initAudio();
+  muted = !muted;
+  $('mute').textContent = muted ? '🔇' : '🔊';
+  try { localStorage.setItem('miranda_mute', muted ? '1' : '0'); } catch (e) {}
+});
+$('mute').textContent = muted ? '🔇' : '🔊';
+
+$('go').addEventListener('click', startGame);
+$('retry').addEventListener('click', startGame);
+
+// pa zmadhim me dy gishta / dy prekje të shpejta, pa menu me prekje të gjatë
+['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+document.addEventListener('touchmove', e => { if (!e.target.closest('.overlay')) e.preventDefault(); }, {passive: false});
+
+/* =====================================================================
+   FILLIMI
+   ===================================================================== */
+resize();
+newGame();
+requestAnimationFrame(loop);
+// ekspozo për testim
+window.__miranda = {get G() { return G; }, startGame, update};
 })();
 </script>
 </body>
