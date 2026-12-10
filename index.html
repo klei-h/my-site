@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- PeerJS for Zero-Server Two-Phone WebRTC Room Sync -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -165,6 +167,25 @@
                     >
                 </div>
 
+                <!-- Optional Firebase Realtime Database URL Override -->
+                <details class="bg-slate-900/75 border border-slate-800 rounded-2xl p-3.5 text-xs">
+                    <summary class="font-bold text-slate-300 cursor-pointer select-none flex items-center justify-between">
+                        <span>⚙️ Optional: Custom Firebase Realtime Database URL Override</span>
+                        <span class="text-[11px] text-sky-400 font-semibold">Default: PeerJS Mesh</span>
+                    </summary>
+                    <div class="mt-3 space-y-2">
+                        <p class="text-slate-400">
+                            Leave blank to use automatic PeerJS/WebRTC room sync (`WYR-BRO-[CODE]-[SLOT]`), or paste a `https://...-default-rtdb.firebaseio.com` URL to use Firebase REST sync.
+                        </p>
+                        <input
+                            type="url"
+                            id="firebase-rtdb-url"
+                            placeholder="https://your-project-default-rtdb.firebaseio.com"
+                            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-sky-500"
+                        >
+                    </div>
+                </details>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     <!-- Create Room -->
                     <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
@@ -231,350 +252,9 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 2: ONLINE LOBBY & CUSTOM PROMPT BUILDER              -->
-        <!-- ========================================================= -->
-        <section id="view-lobby" class="hidden animate-enter space-y-6">
-            <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-widest text-slate-400">Room Code</span>
-                    <div class="mt-2 flex items-center justify-center gap-3">
-                        <div id="lobby-room-code" class="font-display text-4xl sm:text-5xl font-bold tracking-[0.25em] text-white bg-slate-950 px-6 py-3 rounded-2xl border-2 border-sky-500/50 shadow-inner">
-                            ----
-                        </div>
-                        <button onclick="copyRoomCode()" class="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 transition cursor-pointer" title="Copy Room Code">
-                            <i class="fa-regular fa-copy text-xl"></i>
-                        </button>
-                    </div>
-                    <p class="text-xs text-slate-400 mt-2">Share this 4-letter code with your brother to connect!</p>
-                </div>
-
-                <!-- Connected Players Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-                    <!-- Player 1 Slot -->
-                    <div class="bg-slate-900/90 border-2 border-sky-500/40 rounded-2xl p-4 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center font-display font-bold text-lg">
-                                P1
-                            </div>
-                            <div>
-                                <div id="lobby-p1-name" class="font-bold text-white text-base">Waiting...</div>
-                                <div class="text-xs text-sky-400 font-semibold">Room Host</div>
-                            </div>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                            Ready
-                        </span>
-                    </div>
-
-                    <!-- Player 2 Slot -->
-                    <div id="lobby-p2-card" class="bg-slate-900/90 border-2 border-slate-800 rounded-2xl p-4 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center font-display font-bold text-lg">
-                                P2
-                            </div>
-                            <div>
-                                <div id="lobby-p2-name" class="font-bold text-slate-400 text-base">Waiting for brother...</div>
-                                <div id="lobby-p2-sub" class="text-xs text-slate-500 font-semibold animate-pulse-slow">Share code above</div>
-                            </div>
-                        </div>
-                        <span id="lobby-p2-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400">
-                            Empty
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Optional Custom Dilemma Adder (Host Only) -->
-                <div id="host-custom-prompt-box" class="hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-4 text-left space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">
-                            ✨ Optional: Inject a Custom Dilemma into the Deck
-                        </span>
-                        <span id="custom-count-badge" class="text-xs font-bold text-slate-400">0 custom added</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <input type="text" id="custom-opt-a" maxlength="70" placeholder="Option A (e.g., Fight 10 angry geese)" class="px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-sky-500">
-                        <input type="text" id="custom-opt-b" maxlength="70" placeholder="Option B (e.g., Swim in ice water)" class="px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-orange-500">
-                    </div>
-                    <button onclick="addCustomPromptToRoom()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 transition cursor-pointer">
-                        + Add Custom Question
-                    </button>
-                </div>
-
-                <!-- Start Button -->
-                <div id="lobby-action-area" class="pt-2">
-                    <button id="start-online-game-btn" onclick="startOnlineGame()" disabled class="w-full py-4 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-base transition cursor-not-allowed">
-                        Waiting for Player 2 to Join...
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- VIEW 3: ACTIVE GAMEPLAY (DUAL CHOICE + REVEAL)            -->
-        <!-- ========================================================= -->
-        <section id="view-game" class="hidden animate-enter space-y-5">
-            
-            <!-- Top Scoreboard & Round Progress -->
-            <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2">
-                <!-- P1 Score -->
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center font-display font-bold text-sky-400 text-sm">
-                        P1
-                    </div>
-                    <div>
-                        <div id="game-p1-name" class="text-xs font-bold text-slate-300 truncate max-w-[90px] sm:max-w-[130px]">Player 1</div>
-                        <div id="game-p1-score" class="font-display font-bold text-lg text-white leading-none">0 pts</div>
-                    </div>
-                </div>
-
-                <!-- Round Counter Pill -->
-                <div class="text-center">
-                    <span id="round-indicator" class="inline-block px-3 py-1 rounded-full bg-slate-800 border border-slate-700 font-display font-bold text-xs sm:text-sm text-amber-400">
-                        Round 1 / 8
-                    </span>
-                    <div id="pass-device-banner" class="hidden text-[11px] font-extrabold text-emerald-400 mt-1 uppercase tracking-wider">
-                        Pass & Play Turn
-                    </div>
-                </div>
-
-                <!-- P2 Score -->
-                <div class="flex items-center gap-2.5 text-right">
-                    <div>
-                        <div id="game-p2-name" class="text-xs font-bold text-slate-300 truncate max-w-[90px] sm:max-w-[130px]">Player 2</div>
-                        <div id="game-p2-score" class="font-display font-bold text-lg text-white leading-none">0 pts</div>
-                    </div>
-                    <div class="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center font-display font-bold text-orange-400 text-sm">
-                        P2
-                    </div>
-                </div>
-            </div>
-
-            <!-- PASS & PLAY PRIVACY SCREEN (Between P1 and P2 on single screen) -->
-            <div id="local-handoff-screen" class="hidden glass-card rounded-3xl p-8 text-center space-y-5 my-4">
-                <div class="text-5xl">🙈</div>
-                <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">
-                    Hand the screen to <span id="handoff-target-name" class="text-orange-400">Player 2</span>!
-                </h3>
-                <p class="text-slate-400 text-sm max-w-md mx-auto">
-                    Player 1's choices are hidden. No peeking! Tap below when Player 2 is ready to pick.
-                </p>
-                <button onclick="revealLocalP2Turn()" class="px-8 py-4 rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer">
-                    I'm Ready — Show Dilemma 👀
-                </button>
-            </div>
-
-            <!-- STEP 1: DUAL SELECTION INTERFACE -->
-            <div id="step-selection" class="space-y-5">
-                
-                <!-- Dilemma Prompt Banner -->
-                <div class="glass-card rounded-3xl p-5 sm:p-6 text-center border-slate-700">
-                    <div class="flex items-center justify-center gap-2 mb-2">
-                        <span class="text-xs font-extrabold uppercase tracking-widest text-slate-400">Would You Rather...</span>
-                        <span id="live-opponent-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                            ⏳ Brother thinking...
-                        </span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-                        <div class="bg-sky-950/50 border border-sky-500/30 rounded-2xl p-4 flex items-center justify-center min-h-[82px]">
-                            <p id="prompt-text-a" class="font-display font-bold text-base sm:text-lg text-sky-200 leading-snug">
-                                Option A
-                            </p>
-                        </div>
-                        <div class="bg-orange-950/50 border border-orange-500/30 rounded-2xl p-4 flex items-center justify-center min-h-[82px]">
-                            <p id="prompt-text-b" class="font-display font-bold text-base sm:text-lg text-orange-200 leading-snug">
-                                Option B
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Choice 1: What YOU Would Pick -->
-                <div class="glass-card rounded-3xl p-5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-white text-slate-950 text-xs font-black flex items-center justify-center">1</span>
-                            <span id="my-choice-label">What YOU would pick:</span>
-                        </h3>
-                        <span id="my-choice-badge" class="text-xs font-bold text-slate-500">Required</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <button onclick="selectMyChoice('A')" id="btn-my-A" class="option-a-card rounded-2xl p-4 text-left cursor-pointer">
-                            <div class="text-xs font-black uppercase tracking-wider text-sky-300 mb-1">Option A</div>
-                            <div id="card-my-A-text" class="text-xs sm:text-sm font-semibold text-white line-clamp-2">...</div>
-                        </button>
-                        <button onclick="selectMyChoice('B')" id="btn-my-B" class="option-b-card rounded-2xl p-4 text-left cursor-pointer">
-                            <div class="text-xs font-black uppercase tracking-wider text-orange-300 mb-1">Option B</div>
-                            <div id="card-my-B-text" class="text-xs sm:text-sm font-semibold text-white line-clamp-2">...</div>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Choice 2: What You PREDICT Your Brother Picked -->
-                <div class="glass-card rounded-3xl p-5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 text-xs font-black flex items-center justify-center">2</span>
-                            <span id="pred-choice-label">What you PREDICT your brother picked:</span>
-                        </h3>
-                        <span id="pred-choice-badge" class="text-xs font-bold text-slate-500">Required</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <button onclick="selectPrediction('A')" id="btn-pred-A" class="option-a-card rounded-2xl p-4 text-left cursor-pointer">
-                            <div class="text-xs font-black uppercase tracking-wider text-sky-300 mb-1">He'll pick A</div>
-                            <div id="card-pred-A-text" class="text-xs sm:text-sm font-semibold text-white line-clamp-2">...</div>
-                        </button>
-                        <button onclick="selectPrediction('B')" id="btn-pred-B" class="option-b-card rounded-2xl p-4 text-left cursor-pointer">
-                            <div class="text-xs font-black uppercase tracking-wider text-orange-300 mb-1">He'll pick B</div>
-                            <div id="card-pred-B-text" class="text-xs sm:text-sm font-semibold text-white line-clamp-2">...</div>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Lock In Action Button -->
-                <button 
-                    id="lock-in-btn" 
-                    onclick="submitRoundChoices()" 
-                    disabled
-                    class="w-full py-4 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-base transition cursor-not-allowed"
-                >
-                    Select Both Choices to Lock In 🔒
-                </button>
-            </div>
-
-            <!-- STEP 2: ROUND REVEAL & TELEPATHY SCORE -->
-            <div id="step-reveal" class="hidden animate-enter space-y-5">
-                <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6 border-slate-700">
-                    
-                    <!-- Dynamic Reaction Badge -->
-                    <div>
-                        <span id="reveal-vibe-badge" class="inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                            MIND READER 🧠
-                        </span>
-                        <h3 id="reveal-headline" class="font-display text-2xl sm:text-3xl font-bold text-white mt-2">
-                            Round Results!
-                        </h3>
-                    </div>
-
-                    <!-- Side-by-Side Comparison Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-                        <!-- Player 1 Reveal Card -->
-                        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                                <span id="rev-p1-name" class="font-display font-bold text-sky-400 text-base">Player 1</span>
-                                <span id="rev-p1-pts" class="font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-white">+0 pts</span>
-                            </div>
-                            <div>
-                                <div class="text-[11px] uppercase font-bold text-slate-400">Actually Picked:</div>
-                                <div id="rev-p1-actual" class="text-sm font-bold text-white mt-0.5">Option A</div>
-                            </div>
-                            <div class="pt-1">
-                                <div class="text-[11px] uppercase font-bold text-slate-400">Predicted Brother Would Pick:</div>
-                                <div id="rev-p1-pred" class="text-sm font-bold mt-0.5 flex items-center gap-1.5">
-                                    Option B
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Player 2 Reveal Card -->
-                        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                                <span id="rev-p2-name" class="font-display font-bold text-orange-400 text-base">Player 2</span>
-                                <span id="rev-p2-pts" class="font-extrabold text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-white">+0 pts</span>
-                            </div>
-                            <div>
-                                <div class="text-[11px] uppercase font-bold text-slate-400">Actually Picked:</div>
-                                <div id="rev-p2-actual" class="text-sm font-bold text-white mt-0.5">Option A</div>
-                            </div>
-                            <div class="pt-1">
-                                <div class="text-[11px] uppercase font-bold text-slate-400">Predicted Brother Would Pick:</div>
-                                <div id="rev-p2-pred" class="text-sm font-bold mt-0.5 flex items-center gap-1.5">
-                                    Option A
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Next Round Button -->
-                    <div class="pt-2">
-                        <button id="next-round-btn" onclick="advanceToNextRound()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-emerald-400 hover:opacity-95 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer">
-                            Next Round ➡️
-                        </button>
-                        <p id="waiting-host-next-msg" class="hidden text-xs text-slate-400 font-semibold animate-pulse-slow">
-                            Waiting for host to advance to the next round...
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- VIEW 4: END-OF-GAME SUMMARY & LEADERBOARD                 -->
-        <!-- ========================================================= -->
-        <section id="view-summary" class="hidden animate-enter space-y-6">
-            <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6 shadow-2xl">
-                <div class="inline-block px-4 py-1.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-black uppercase tracking-widest">
-                    🏆 Final Telepathy Verdict
-                </div>
-
-                <div>
-                    <div class="text-5xl mb-2">👑</div>
-                    <h2 id="summary-winner-title" class="font-display text-3xl sm:text-4xl font-bold text-white">
-                        Player 1 is the Ultimate Mind Reader!
-                    </h2>
-                    <p id="summary-telepathy-stat" class="text-slate-400 text-sm sm:text-base mt-2 font-medium">
-                        Brother Telepathy Sync Rate: <span class="text-emerald-400 font-bold">75%</span>
-                    </p>
-                </div>
-
-                <!-- Final Score Cards -->
-                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
-                    <div class="bg-slate-900 border-2 border-sky-500/40 rounded-2xl p-4">
-                        <div id="sum-p1-name" class="text-xs font-bold uppercase text-sky-400">Player 1</div>
-                        <div id="sum-p1-score" class="font-display text-3xl font-bold text-white mt-1">0</div>
-                        <div id="sum-p1-acc" class="text-xs text-slate-400 mt-1">0/8 predicted</div>
-                    </div>
-                    <div class="bg-slate-900 border-2 border-orange-500/40 rounded-2xl p-4">
-                        <div id="sum-p2-name" class="text-xs font-bold uppercase text-orange-400">Player 2</div>
-                        <div id="sum-p2-score" class="font-display text-3xl font-bold text-white mt-1">0</div>
-                        <div id="sum-p2-acc" class="text-xs text-slate-400 mt-1">0/8 predicted</div>
-                    </div>
-                </div>
-
-                <!-- Round-by-Round Breakdown -->
-                <div class="text-left space-y-2.5 pt-2">
-                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Round-by-Round Breakdown</h4>
-                    <div id="summary-rounds-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-                        <!-- Populated dynamically -->
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                    <button id="play-again-btn" onclick="resetAndPlayAgain()" class="flex-1 py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer">
-                        🔄 Play Again (Fresh Questions)
-                    </button>
-                    <button onclick="copySummaryReceipt()" class="py-4 px-6 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition cursor-pointer">
-                        📋 Share Results
-                    </button>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer class="text-center py-4 px-4 text-xs text-slate-500 font-medium">
-        Would You Rather: Predict Your Brother • +100 pts per right guess • +50 pts Dual Telepathy Bonus
-    </footer>
-
-    <!-- ========================================================= -->
-    <!-- FIREBASE & MULTIPLAYER GAME ENGINE                        -->
+    <!-- TWO-PHONE ONLINE ROOM SYNC & GAME ENGINE                  -->
     <!-- ========================================================= -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
         // --- 1. BUILT-IN DILEMMAS (24 CHAOTIC BROTHER PROMPTS) ---
         const PROMPT_POOL = [
             { a: "Fight 1 horse-sized duck", b: "Fight 100 duck-sized horses" },
@@ -605,16 +285,22 @@
 
         const TOTAL_ROUNDS = 8;
 
-        // --- 2. APP STATE ---
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let firebaseReady = false;
+        // --- 2. APP & TRANSPORT STATE ---
+        let peerInstance = null;
+        let activeDataConn = null;
+        let broadcastChannel = null;
+        let firebasePollTimer = null;
+        let reconnectTimer = null;
+        let reconnectAttempts = 0;
+        let isLeavingRoom = false;
+
+        let syncBackend = 'peerjs'; // 'peerjs' | 'firebase'
+        let customFirebaseBaseUrl = '';
+        let syncReady = false;
 
         let gameMode = 'online'; // 'online' or 'local'
         let roomCode = null;
         let myRole = null; // 'p1' or 'p2'
-        let unsubscribeRoom = null;
         let currentRoomData = null;
         let customPromptsBuffer = [];
 
@@ -624,56 +310,81 @@
         let localTurnStep = 'p1'; // For Pass & Play: 'p1' -> 'handoff' -> 'p2' -> 'reveal'
         let lastConfettiRound = -1;
 
-        // --- 3. FIREBASE INITIALIZATION ---
-        async function initFirebase() {
-            try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    throw new Error("Missing Firebase config");
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
+        function getChannelPeerId(code, slot) {
+            return `WYR-BRO-${code}-${slot}`;
+        }
 
-                // RULE 3: Authenticate BEFORE any Firestore queries
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                }
+        function getNormalizedFirebaseUrl() {
+            const input = document.getElementById('firebase-rtdb-url');
+            const raw = (input ? input.value : customFirebaseBaseUrl || '').trim();
+            if (!raw) return '';
+            return raw.replace(/\/+$/, '');
+        }
 
-                firebaseReady = true;
-                updateConnectionBadge(true, 'Online Ready');
-            } catch (err) {
-                console.warn("Firebase unavailable, defaulting to local fallback option:", err);
-                firebaseReady = false;
-                updateConnectionBadge(false, 'Offline / Local Mode');
+        function updateConnectionBadge(state, text) {
+            const dot = document.getElementById('connection-dot');
+            const label = document.getElementById('connection-text');
+            if (!dot || !label) return;
+
+            if (state === 'connected') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                label.textContent = text || 'Online Sync';
+            } else if (state === 'connecting') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                label.textContent = text || 'Syncing...';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-sky-400';
+                label.textContent = text || 'Pass & Play Ready';
             }
         }
 
-        function updateConnectionBadge(isOnline, text) {
-            const dot = document.getElementById('connection-dot');
-            const label = document.getElementById('connection-text');
-            dot.className = `w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}`;
-            label.textContent = text;
+        // Initialize signaling readiness immediately so the top-right badge reflects active sync
+        function initOnlineSyncLayer() {
+            const fbUrl = getNormalizedFirebaseUrl();
+            if (fbUrl) {
+                syncBackend = 'firebase';
+                customFirebaseBaseUrl = fbUrl;
+                syncReady = true;
+                updateConnectionBadge('connected', 'Online Sync');
+                return;
+            }
+
+            syncBackend = 'peerjs';
+            if (typeof window.Peer !== 'undefined') {
+                syncReady = true;
+                updateConnectionBadge('connected', 'Online Sync');
+            } else {
+                syncReady = false;
+                updateConnectionBadge('connecting', 'Syncing...');
+                setTimeout(() => {
+                    if (typeof window.Peer !== 'undefined') {
+                        syncReady = true;
+                        updateConnectionBadge('connected', 'Online Sync');
+                    } else {
+                        updateConnectionBadge('local', 'Local / P&P Ready');
+                    }
+                }, 1200);
+            }
         }
 
-        initFirebase();
+        initOnlineSyncLayer();
 
-        // --- 4. HELPER UTILITIES ---
-        function getAppId() {
-            return typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseUrlInput = document.getElementById('firebase-rtdb-url');
+        if (firebaseUrlInput) {
+            firebaseUrlInput.addEventListener('change', () => {
+                initOnlineSyncLayer();
+                showToast(
+                    getNormalizedFirebaseUrl()
+                        ? 'Firebase Realtime Database URL override enabled.'
+                        : 'Switched back to PeerJS WebRTC room mesh.',
+                    'info'
+                );
+            });
         }
 
-        // RULE 1: Strict public room path under /artifacts/{appId}/public/data/wyr_rooms/{roomCode}
-        function getRoomDocRef(code) {
-            return doc(db, 'artifacts', getAppId(), 'public', 'data', 'wyr_rooms', code);
-        }
-
+        // --- 3. HELPER UTILITIES ---
         function generateRoomCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Exclude I and O to avoid confusion
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
             let code = '';
             for (let i = 0; i < 4; i++) {
                 code += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -720,6 +431,251 @@
             }
         }
 
+        // --- 4. TRANSPORT LAYER (PEERJS + BROADCASTCHANNEL + OPTIONAL FIREBASE) ---
+        function cleanupTransports() {
+            if (reconnectTimer) {
+                clearTimeout(reconnectTimer);
+                reconnectTimer = null;
+            }
+            if (firebasePollTimer) {
+                clearInterval(firebasePollTimer);
+                firebasePollTimer = null;
+            }
+            if (broadcastChannel) {
+                broadcastChannel.close();
+                broadcastChannel = null;
+            }
+            if (activeDataConn) {
+                try { activeDataConn.close(); } catch (e) {}
+                activeDataConn = null;
+            }
+            if (peerInstance) {
+                try { peerInstance.destroy(); } catch (e) {}
+                peerInstance = null;
+            }
+        }
+
+        function applyIncomingRoomState(incoming) {
+            if (!incoming || !incoming.roomCode) return;
+            const prevRound = currentRoomData ? currentRoomData.currentRound : -1;
+            const prevPhase = currentRoomData ? currentRoomData.roundPhase : null;
+            currentRoomData = incoming;
+
+            if (incoming.currentRound !== prevRound || (incoming.roundPhase === 'selecting' && prevPhase !== 'selecting')) {
+                selectedMyChoice = null;
+                selectedPrediction = null;
+            }
+            renderSyncedState(incoming);
+        }
+
+        function bindDataConnection(conn) {
+            activeDataConn = conn;
+            conn.on('open', () => {
+                reconnectAttempts = 0;
+                updateConnectionBadge('connected', 'Online Sync');
+                if (currentRoomData) {
+                    conn.send({ type: 'STATE_SYNC', payload: currentRoomData });
+                }
+            });
+            conn.on('data', (msg) => {
+                if (!msg || typeof msg !== 'object') return;
+                if (msg.type === 'STATE_SYNC' && msg.payload) {
+                    applyIncomingRoomState(msg.payload);
+                } else if (msg.type === 'REQUEST_SYNC' && currentRoomData) {
+                    conn.send({ type: 'STATE_SYNC', payload: currentRoomData });
+                } else if (msg.type === 'PLAYER_JOINED' && myRole === 'p1' && currentRoomData) {
+                    const updated = {
+                        ...currentRoomData,
+                        p2: currentRoomData.p2 || msg.p2
+                    };
+                    broadcastRoomState(updated);
+                }
+            });
+            conn.on('close', () => {
+                if (!isLeavingRoom && roomCode) {
+                    updateConnectionBadge('connecting', 'Reconnecting...');
+                    scheduleReconnect();
+                }
+            });
+            conn.on('error', () => {
+                if (!isLeavingRoom && roomCode) {
+                    scheduleReconnect();
+                }
+            });
+        }
+
+        function scheduleReconnect() {
+            if (isLeavingRoom || !roomCode || gameMode !== 'online') return;
+            if (reconnectTimer) clearTimeout(reconnectTimer);
+            reconnectAttempts += 1;
+            const delay = Math.min(1200 * reconnectAttempts, 6000);
+            updateConnectionBadge('connecting', 'Reconnecting...');
+
+            reconnectTimer = setTimeout(() => {
+                if (isLeavingRoom || !roomCode) return;
+                if (syncBackend === 'peerjs') {
+                    setupPeerForRoom(roomCode, myRole, currentRoomData?.[myRole]?.name || 'Player');
+                }
+            }, delay);
+        }
+
+        function setupPeerForRoom(code, role, nickname) {
+            if (peerInstance) {
+                try { peerInstance.destroy(); } catch (e) {}
+                peerInstance = null;
+            }
+
+            const slot = role === 'p1' ? 'HOST' : 'GUEST';
+            const peerId = getChannelPeerId(code, slot);
+            updateConnectionBadge('connecting', 'Online Sync');
+
+            const peer = new window.Peer(peerId, {
+                debug: 0
+            });
+            peerInstance = peer;
+
+            peer.on('open', () => {
+                reconnectAttempts = 0;
+                updateConnectionBadge('connected', 'Online Sync');
+
+                if (role === 'p2') {
+                    const hostPeerId = getChannelPeerId(code, 'HOST');
+                    const conn = peer.connect(hostPeerId, { reliable: true });
+                    bindDataConnection(conn);
+                    conn.on('open', () => {
+                        conn.send({
+                            type: 'PLAYER_JOINED',
+                            p2: {
+                                name: nickname,
+                                score: 0,
+                                correctPredictions: 0,
+                                choice: null,
+                                prediction: null,
+                                locked: false
+                            }
+                        });
+                        conn.send({ type: 'REQUEST_SYNC' });
+                    });
+                }
+            });
+
+            peer.on('connection', (incomingConn) => {
+                bindDataConnection(incomingConn);
+                if (currentRoomData) {
+                    incomingConn.on('open', () => {
+                        incomingConn.send({ type: 'STATE_SYNC', payload: currentRoomData });
+                    });
+                }
+            });
+
+            peer.on('disconnected', () => {
+                if (!isLeavingRoom) {
+                    updateConnectionBadge('connecting', 'Reconnecting...');
+                    try { peer.reconnect(); } catch (e) { scheduleReconnect(); }
+                }
+            });
+
+            peer.on('error', (err) => {
+                if (err && err.type === 'unavailable-id') {
+                    const altPeer = new window.Peer(undefined, { debug: 0 });
+                    peerInstance = altPeer;
+                    altPeer.on('open', () => {
+                        updateConnectionBadge('connected', 'Online Sync');
+                        if (role === 'p2') {
+                            const conn = altPeer.connect(getChannelPeerId(code, 'HOST'), { reliable: true });
+                            bindDataConnection(conn);
+                        }
+                    });
+                } else if (!isLeavingRoom) {
+                    scheduleReconnect();
+                }
+            });
+        }
+
+        function setupSameBrowserChannel(code) {
+            if (typeof BroadcastChannel === 'undefined') return;
+            if (broadcastChannel) broadcastChannel.close();
+            broadcastChannel = new BroadcastChannel(`WYR-BRO-${code}`);
+            broadcastChannel.onmessage = (event) => {
+                const msg = event.data;
+                if (!msg || typeof msg !== 'object') return;
+                if (msg.type === 'STATE_SYNC' && msg.payload) {
+                    applyIncomingRoomState(msg.payload);
+                } else if (msg.type === 'PLAYER_JOINED' && myRole === 'p1' && currentRoomData) {
+                    const updated = {
+                        ...currentRoomData,
+                        p2: currentRoomData.p2 || msg.p2
+                    };
+                    broadcastRoomState(updated);
+                } else if (msg.type === 'REQUEST_SYNC' && currentRoomData) {
+                    broadcastChannel.postMessage({ type: 'STATE_SYNC', payload: currentRoomData });
+                }
+            };
+        }
+
+        async function writeFirebaseRoom(code, stateObj) {
+            const baseUrl = getNormalizedFirebaseUrl();
+            if (!baseUrl) return false;
+            const endpoint = `${baseUrl}/wyr_bro_rooms/${code}.json`;
+            const res = await fetch(endpoint, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(stateObj)
+            });
+            return res.ok;
+        }
+
+        async function readFirebaseRoom(code) {
+            const baseUrl = getNormalizedFirebaseUrl();
+            if (!baseUrl) return null;
+            const endpoint = `${baseUrl}/wyr_bro_rooms/${code}.json`;
+            const res = await fetch(endpoint);
+            if (!res.ok) return null;
+            return await res.json();
+        }
+
+        function startFirebasePolling(code) {
+            if (firebasePollTimer) clearInterval(firebasePollTimer);
+            firebasePollTimer = setInterval(async () => {
+                if (isLeavingRoom || !code) return;
+                try {
+                    const remote = await readFirebaseRoom(code);
+                    if (remote) {
+                        updateConnectionBadge('connected', 'Online Sync');
+                        applyIncomingRoomState(remote);
+                    }
+                } catch (e) {
+                    updateConnectionBadge('connecting', 'Reconnecting...');
+                }
+            }, 1000);
+        }
+
+        async function broadcastRoomState(nextState) {
+            currentRoomData = nextState;
+            applyIncomingRoomState(nextState);
+
+            if (broadcastChannel) {
+                try {
+                    broadcastChannel.postMessage({ type: 'STATE_SYNC', payload: nextState });
+                } catch (e) {}
+            }
+
+            if (activeDataConn && activeDataConn.open) {
+                try {
+                    activeDataConn.send({ type: 'STATE_SYNC', payload: nextState });
+                } catch (e) {}
+            }
+
+            if (syncBackend === 'firebase' && roomCode) {
+                try {
+                    await writeFirebaseRoom(roomCode, nextState);
+                    updateConnectionBadge('connected', 'Online Sync');
+                } catch (e) {
+                    updateConnectionBadge('connecting', 'Reconnecting...');
+                }
+            }
+        }
+
         // --- 5. MODE SWITCHING & ROOM CREATION/JOINING ---
         window.setGameMode = function(mode) {
             gameMode = mode;
@@ -733,17 +689,20 @@
                 localBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5';
                 onlineCard.classList.remove('hidden');
                 localCard.classList.add('hidden');
+                initOnlineSyncLayer();
             } else {
                 localBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-orange-500 text-slate-950 shadow-md transition cursor-pointer flex items-center justify-center gap-1.5';
                 onlineBtn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5';
                 localCard.classList.remove('hidden');
                 onlineCard.classList.add('hidden');
+                updateConnectionBadge('local', 'Pass & Play Ready');
             }
         };
 
         window.createOnlineRoom = async function() {
-            if (!firebaseReady || !currentUser) {
-                showToast("Online sync still connecting—or switch to Pass & Play!", "warn");
+            initOnlineSyncLayer();
+            if (!syncReady) {
+                showToast("Initializing online sync... try again in a moment.", "warn");
                 return;
             }
             const nicknameInput = document.getElementById('player-nickname');
@@ -754,16 +713,17 @@
             btn.textContent = 'Creating...';
 
             try {
+                isLeavingRoom = false;
+                cleanupTransports();
+
                 const code = generateRoomCode();
-                const roomRef = getRoomDocRef(code);
                 const initialData = {
                     roomCode: code,
-                    status: 'lobby', // 'lobby' | 'playing' | 'finished'
+                    status: 'lobby',
                     currentRound: 0,
-                    roundPhase: 'selecting', // 'selecting' | 'reveal'
+                    roundPhase: 'selecting',
                     prompts: buildDeck(),
                     p1: {
-                        uid: currentUser.uid,
                         name: nickname,
                         score: 0,
                         correctPredictions: 0,
@@ -776,16 +736,26 @@
                     createdAt: Date.now()
                 };
 
-                await setDoc(roomRef, initialData);
                 roomCode = code;
                 myRole = 'p1';
+                currentRoomData = initialData;
                 customPromptsBuffer = [];
-                subscribeToRoom(code);
+
+                setupSameBrowserChannel(code);
+                if (syncBackend === 'firebase') {
+                    await writeFirebaseRoom(code, initialData);
+                    startFirebasePolling(code);
+                } else {
+                    setupPeerForRoom(code, 'p1', nickname);
+                }
+
+                updateConnectionBadge('connected', 'Online Sync');
                 switchView('view-lobby');
-                showToast(`Room ${code} created!`, 'success');
+                renderSyncedState(initialData);
+                showToast(`Room ${code} created! Share the code with your brother.`, 'success');
             } catch (err) {
                 console.error(err);
-                showToast("Failed to create room. Try again!", "error");
+                showToast("Could not create room. Check connection and retry.", "error");
             } finally {
                 btn.disabled = false;
                 btn.textContent = 'Create Room';
@@ -793,8 +763,9 @@
         };
 
         window.joinOnlineRoom = async function() {
-            if (!firebaseReady || !currentUser) {
-                showToast("Online sync unavailable—try Pass & Play mode!", "warn");
+            initOnlineSyncLayer();
+            if (!syncReady) {
+                showToast("Initializing online sync... try again in a moment.", "warn");
                 return;
             }
             const nickname = document.getElementById('player-nickname').value.trim() || 'Player 2';
@@ -810,72 +781,63 @@
             btn.textContent = '...';
 
             try {
-                const roomRef = getRoomDocRef(code);
-                const snap = await getDoc(roomRef);
-
-                if (!snap.exists()) {
-                    showToast(`Room "${code}" not found! Check the code.`, "error");
-                    return;
-                }
-
-                const data = snap.data();
-                if (data.p1 && data.p1.uid === currentUser.uid) {
-                    myRole = 'p1';
-                } else if (data.p2 && data.p2.uid !== currentUser.uid) {
-                    showToast("Room is already full (2/2 players)!", "error");
-                    return;
-                } else {
-                    myRole = 'p2';
-                    await updateDoc(roomRef, {
-                        p2: {
-                            uid: currentUser.uid,
-                            name: nickname,
-                            score: 0,
-                            correctPredictions: 0,
-                            choice: null,
-                            prediction: null,
-                            locked: false
-                        }
-                    });
-                }
+                isLeavingRoom = false;
+                cleanupTransports();
 
                 roomCode = code;
-                subscribeToRoom(code);
+                myRole = 'p2';
+
+                const p2Profile = {
+                    name: nickname,
+                    score: 0,
+                    correctPredictions: 0,
+                    choice: null,
+                    prediction: null,
+                    locked: false
+                };
+
+                const placeholderRoom = {
+                    roomCode: code,
+                    status: 'lobby',
+                    currentRound: 0,
+                    roundPhase: 'selecting',
+                    prompts: buildDeck(),
+                    p1: { name: 'Host Brother', score: 0, correctPredictions: 0, choice: null, prediction: null, locked: false },
+                    p2: p2Profile,
+                    history: []
+                };
+
+                currentRoomData = placeholderRoom;
+                setupSameBrowserChannel(code);
+
+                if (syncBackend === 'firebase') {
+                    const existing = await readFirebaseRoom(code);
+                    const merged = existing
+                        ? { ...existing, p2: existing.p2 || p2Profile }
+                        : placeholderRoom;
+                    await writeFirebaseRoom(code, merged);
+                    currentRoomData = merged;
+                    startFirebasePolling(code);
+                } else {
+                    setupPeerForRoom(code, 'p2', nickname);
+                    if (broadcastChannel) {
+                        broadcastChannel.postMessage({ type: 'PLAYER_JOINED', p2: p2Profile });
+                        broadcastChannel.postMessage({ type: 'REQUEST_SYNC' });
+                    }
+                }
+
+                updateConnectionBadge('connected', 'Online Sync');
                 switchView('view-lobby');
+                renderSyncedState(currentRoomData);
                 showToast(`Joined Room ${code}!`, 'success');
             } catch (err) {
                 console.error(err);
-                showToast("Could not join room. Check connection.", "error");
+                showToast("Could not join room. Check code and try again.", "error");
             } finally {
                 btn.disabled = false;
                 btn.textContent = 'Join';
             }
         };
-
-        function subscribeToRoom(code) {
-            if (unsubscribeRoom) unsubscribeRoom();
-            const roomRef = getRoomDocRef(code);
-
-            // Required error callback on onSnapshot
-            unsubscribeRoom = onSnapshot(roomRef, (snapshot) => {
-                if (!snapshot.exists()) return;
-                const data = snapshot.data();
-                const prevRound = currentRoomData ? currentRoomData.currentRound : -1;
-                const prevPhase = currentRoomData ? currentRoomData.roundPhase : null;
-                currentRoomData = data;
-
-                // Reset local button selections when round changes
-                if (data.currentRound !== prevRound || (data.roundPhase === 'selecting' && prevPhase !== 'selecting')) {
-                    selectedMyChoice = null;
-                    selectedPrediction = null;
-                }
-
-                renderSyncedState(data);
-            }, (error) => {
-                console.error("Realtime listener error:", error);
-                showToast("Lost real-time sync with room.", "error");
-            });
-        }
 
         // --- 6. LOBBY & CUSTOM PROMPT ACTIONS ---
         window.copyRoomCode = function() {
@@ -911,35 +873,26 @@
 
             customPromptsBuffer.push({ a: optA, b: optB });
             const newDeck = buildDeck(customPromptsBuffer);
+            const updated = { ...currentRoomData, prompts: newDeck };
 
-            try {
-                await updateDoc(getRoomDocRef(roomCode), { prompts: newDeck });
-                document.getElementById('custom-opt-a').value = '';
-                document.getElementById('custom-opt-b').value = '';
-                document.getElementById('custom-count-badge').textContent = `${customPromptsBuffer.length} custom added`;
-                showToast("Added custom dilemma to the deck!", "success");
-            } catch (err) {
-                showToast("Couldn't add custom prompt.", "error");
-            }
+            await broadcastRoomState(updated);
+            document.getElementById('custom-opt-a').value = '';
+            document.getElementById('custom-opt-b').value = '';
+            document.getElementById('custom-count-badge').textContent = `${customPromptsBuffer.length} custom added`;
+            showToast("Added custom dilemma to the deck!", "success");
         };
 
         window.startOnlineGame = async function() {
             if (myRole !== 'p1' || !currentRoomData || !currentRoomData.p2) return;
-            try {
-                await updateDoc(getRoomDocRef(roomCode), {
-                    status: 'playing',
-                    currentRound: 0,
-                    roundPhase: 'selecting',
-                    'p1.choice': null,
-                    'p1.prediction': null,
-                    'p1.locked': false,
-                    'p2.choice': null,
-                    'p2.prediction': null,
-                    'p2.locked': false
-                });
-            } catch (err) {
-                showToast("Failed to start game.", "error");
-            }
+            const nextState = {
+                ...currentRoomData,
+                status: 'playing',
+                currentRound: 0,
+                roundPhase: 'selecting',
+                p1: { ...currentRoomData.p1, choice: null, prediction: null, locked: false },
+                p2: { ...currentRoomData.p2, choice: null, prediction: null, locked: false }
+            };
+            await broadcastRoomState(nextState);
         };
 
         // --- 7. PASS & PLAY (LOCAL 1-SCREEN FALLBACK) ---
@@ -952,6 +905,7 @@
             localTurnStep = 'p1';
             selectedMyChoice = null;
             selectedPrediction = null;
+            updateConnectionBadge('local', 'Pass & Play Ready');
 
             currentRoomData = {
                 roomCode: 'LOCAL',
@@ -984,7 +938,6 @@
                 document.getElementById('lobby-room-code').textContent = data.roomCode;
                 document.getElementById('lobby-p1-name').textContent = data.p1.name;
 
-                // Show custom prompt builder only to host
                 const customBox = document.getElementById('host-custom-prompt-box');
                 if (myRole === 'p1') {
                     customBox.classList.remove('hidden');
@@ -1014,7 +967,9 @@
                 } else {
                     document.getElementById('lobby-p2-name').textContent = 'Waiting for brother...';
                     document.getElementById('lobby-p2-name').className = 'font-bold text-slate-400 text-base';
+                    document.getElementById('lobby-p2-sub').textContent = 'Share code above';
                     document.getElementById('lobby-p2-badge').textContent = 'Empty';
+                    document.getElementById('lobby-p2-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400';
                     startBtn.disabled = true;
                     startBtn.textContent = 'Waiting for Player 2 to Join...';
                     startBtn.className = 'w-full py-4 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-base cursor-not-allowed';
@@ -1024,11 +979,10 @@
 
             if (data.status === 'playing') {
                 switchView('view-game');
-                // Update Header Scores
                 document.getElementById('game-p1-name').textContent = data.p1.name;
                 document.getElementById('game-p1-score').textContent = `${data.p1.score} pts`;
-                document.getElementById('game-p2-name').textContent = data.p2.name;
-                document.getElementById('game-p2-score').textContent = `${data.p2.score} pts`;
+                document.getElementById('game-p2-name').textContent = data.p2 ? data.p2.name : 'Player 2';
+                document.getElementById('game-p2-score').textContent = `${data.p2 ? data.p2.score : 0} pts`;
                 document.getElementById('round-indicator').textContent = `Round ${data.currentRound + 1} / ${TOTAL_ROUNDS}`;
 
                 const passBanner = document.getElementById('pass-device-banner');
@@ -1075,11 +1029,10 @@
             document.getElementById('card-pred-A-text').textContent = prompt.a;
             document.getElementById('card-pred-B-text').textContent = prompt.b;
 
-            const me = data[myRole];
+            const me = data[myRole] || { name: 'Player', choice: null, prediction: null, locked: false };
             const brotherRole = myRole === 'p1' ? 'p2' : 'p1';
-            const brother = data[brotherRole];
+            const brother = data[brotherRole] || { name: 'Brother', choice: null, prediction: null, locked: false };
 
-            // Personalize labels
             if (gameMode === 'local') {
                 document.getElementById('my-choice-label').textContent = `What ${me.name} would pick:`;
                 document.getElementById('pred-choice-label').textContent = `Predict what ${brother.name} will pick:`;
@@ -1088,7 +1041,6 @@
                 document.getElementById('pred-choice-label').textContent = `Predict what ${brother.name} picked:`;
             }
 
-            // Live opponent status pill
             const oppPill = document.getElementById('live-opponent-status');
             if (gameMode === 'local') {
                 oppPill.textContent = localTurnStep === 'p1' ? '1st Turn (Secret)' : '2nd Turn (Final)';
@@ -1101,11 +1053,9 @@
                 oppPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 animate-pulse-slow';
             }
 
-            // If player already locked in on Firestore, reflect saved choices
             const effectiveMyChoice = me.locked ? me.choice : selectedMyChoice;
             const effectivePred = me.locked ? me.prediction : selectedPrediction;
 
-            // Update card highlight states
             document.getElementById('btn-my-A').classList.toggle('option-a-selected', effectiveMyChoice === 'A');
             document.getElementById('btn-my-B').classList.toggle('option-b-selected', effectiveMyChoice === 'B');
             document.getElementById('btn-pred-A').classList.toggle('option-a-selected', effectivePred === 'A');
@@ -1117,7 +1067,6 @@
             document.getElementById('pred-choice-badge').textContent = effectivePred ? `Predicted ${effectivePred}` : 'Required';
             document.getElementById('pred-choice-badge').className = effectivePred ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-slate-500';
 
-            // Lock-in Button State
             const lockBtn = document.getElementById('lock-in-btn');
             if (me.locked) {
                 lockBtn.disabled = true;
@@ -1149,7 +1098,6 @@
         window.submitRoundChoices = async function() {
             if (!selectedMyChoice || !selectedPrediction || !currentRoomData) return;
 
-            // LOCAL PASS & PLAY FLOW
             if (gameMode === 'local') {
                 if (localTurnStep === 'p1') {
                     currentRoomData.p1.choice = selectedMyChoice;
@@ -1168,41 +1116,29 @@
                 return;
             }
 
-            // ONLINE FIREBASE FLOW
             const lockBtn = document.getElementById('lock-in-btn');
             lockBtn.disabled = true;
             lockBtn.textContent = 'Locking in...';
 
-            try {
-                const roomRef = getRoomDocRef(roomCode);
-                const snap = await getDoc(roomRef);
-                if (!snap.exists()) return;
-                const latest = snap.data();
+            const latest = {
+                ...currentRoomData,
+                p1: { ...(currentRoomData.p1 || {}) },
+                p2: { ...(currentRoomData.p2 || { name: 'Brother', score: 0, correctPredictions: 0 }) }
+            };
 
-                latest[myRole].choice = selectedMyChoice;
-                latest[myRole].prediction = selectedPrediction;
-                latest[myRole].locked = true;
+            latest[myRole] = {
+                ...latest[myRole],
+                choice: selectedMyChoice,
+                prediction: selectedPrediction,
+                locked: true
+            };
 
-                // If BOTH players are now locked in, calculate scores and trigger reveal!
-                if (latest.p1.locked && latest.p2.locked && latest.roundPhase === 'selecting') {
-                    computeAndApplyRoundScore(latest);
-                    await updateDoc(roomRef, {
-                        p1: latest.p1,
-                        p2: latest.p2,
-                        history: latest.history,
-                        roundPhase: 'reveal'
-                    });
-                } else {
-                    await updateDoc(roomRef, {
-                        [`${myRole}.choice`]: selectedMyChoice,
-                        [`${myRole}.prediction`]: selectedPrediction,
-                        [`${myRole}.locked`]: true
-                    });
-                }
-            } catch (err) {
-                console.error(err);
-                showToast("Failed to lock in choices. Try again!", "error");
+            if (latest.p1.locked && latest.p2.locked && latest.roundPhase === 'selecting') {
+                computeAndApplyRoundScore(latest);
+                latest.roundPhase = 'reveal';
             }
+
+            await broadcastRoomState(latest);
         };
 
         // --- 10. SCORING & REVEAL LOGIC ---
@@ -1215,7 +1151,7 @@
             let p2Earned = p2Correct ? 100 : 0;
 
             if (bothCorrect) {
-                p1Earned += 50; // Brother Telepathy streak bonus
+                p1Earned += 50;
                 p2Earned += 50;
             }
 
@@ -1273,7 +1209,6 @@
                 headline.textContent = `${readerName} nailed the prediction!`;
             }
 
-            // Populate P1 Card
             document.getElementById('rev-p1-name').textContent = data.p1.name;
             document.getElementById('rev-p1-pts').textContent = `+${lastRound.p1Earned} pts`;
             document.getElementById('rev-p1-pts').className = lastRound.p1Earned > 0
@@ -1284,7 +1219,6 @@
                 ? `<span class="text-emerald-400">✅ Option ${lastRound.p1Pred} (Spot on!)</span>`
                 : `<span class="text-rose-400">❌ Option ${lastRound.p1Pred} (Wrong!)</span>`;
 
-            // Populate P2 Card
             document.getElementById('rev-p2-name').textContent = data.p2.name;
             document.getElementById('rev-p2-pts').textContent = `+${lastRound.p2Earned} pts`;
             document.getElementById('rev-p2-pts').className = lastRound.p2Earned > 0
@@ -1295,7 +1229,6 @@
                 ? `<span class="text-emerald-400">✅ Option ${lastRound.p2Pred} (Spot on!)</span>`
                 : `<span class="text-rose-400">❌ Option ${lastRound.p2Pred} (Wrong!)</span>`;
 
-            // Next Round Button Visibility (Host controls online, or either in local)
             const nextBtn = document.getElementById('next-round-btn');
             const waitMsg = document.getElementById('waiting-host-next-msg');
             const isFinalRound = data.currentRound + 1 >= TOTAL_ROUNDS;
@@ -1337,25 +1270,18 @@
             }
 
             if (myRole !== 'p1') return;
-            try {
-                const roomRef = getRoomDocRef(roomCode);
-                if (isFinished) {
-                    await updateDoc(roomRef, { status: 'finished' });
-                } else {
-                    await updateDoc(roomRef, {
-                        currentRound: nextRoundIdx,
-                        roundPhase: 'selecting',
-                        'p1.choice': null,
-                        'p1.prediction': null,
-                        'p1.locked': false,
-                        'p2.choice': null,
-                        'p2.prediction': null,
-                        'p2.locked': false
-                    });
-                }
-            } catch (err) {
-                showToast("Couldn't advance round.", "error");
-            }
+
+            const nextState = isFinished
+                ? { ...currentRoomData, status: 'finished' }
+                : {
+                    ...currentRoomData,
+                    currentRound: nextRoundIdx,
+                    roundPhase: 'selecting',
+                    p1: { ...currentRoomData.p1, choice: null, prediction: null, locked: false },
+                    p2: { ...currentRoomData.p2, choice: null, prediction: null, locked: false }
+                };
+
+            await broadcastRoomState(nextState);
         };
 
         // --- 11. END-OF-GAME SUMMARY ---
@@ -1387,7 +1313,6 @@
             document.getElementById('sum-p2-score').textContent = `${p2.score} pts`;
             document.getElementById('sum-p2-acc').textContent = `${p2.correctPredictions}/${TOTAL_ROUNDS} predicted`;
 
-            // Render Round Breakdown
             const listEl = document.getElementById('summary-rounds-list');
             listEl.innerHTML = (data.history || []).map(item => `
                 <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
@@ -1442,27 +1367,18 @@
                 return;
             }
 
-            try {
-                await updateDoc(getRoomDocRef(roomCode), {
-                    status: 'playing',
-                    currentRound: 0,
-                    roundPhase: 'selecting',
-                    prompts: buildDeck(customPromptsBuffer),
-                    history: [],
-                    'p1.score': 0,
-                    'p1.correctPredictions': 0,
-                    'p1.choice': null,
-                    'p1.prediction': null,
-                    'p1.locked': false,
-                    'p2.score': 0,
-                    'p2.correctPredictions': 0,
-                    'p2.choice': null,
-                    'p2.prediction': null,
-                    'p2.locked': false
-                });
-            } catch (err) {
-                showToast("Couldn't reset game.", "error");
-            }
+            const resetState = {
+                ...currentRoomData,
+                status: 'playing',
+                currentRound: 0,
+                roundPhase: 'selecting',
+                prompts: buildDeck(customPromptsBuffer),
+                history: [],
+                p1: { ...currentRoomData.p1, score: 0, correctPredictions: 0, choice: null, prediction: null, locked: false },
+                p2: { ...currentRoomData.p2, score: 0, correctPredictions: 0, choice: null, prediction: null, locked: false }
+            };
+
+            await broadcastRoomState(resetState);
         };
 
         window.copySummaryReceipt = function() {
@@ -1486,15 +1402,14 @@
         };
 
         window.leaveGame = function() {
-            if (unsubscribeRoom) {
-                unsubscribeRoom();
-                unsubscribeRoom = null;
-            }
+            isLeavingRoom = true;
+            cleanupTransports();
             roomCode = null;
             myRole = null;
             currentRoomData = null;
             selectedMyChoice = null;
             selectedPrediction = null;
+            initOnlineSyncLayer();
             switchView('view-home');
         };
     </script>
